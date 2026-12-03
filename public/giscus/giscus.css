@@ -1,87 +1,314 @@
-/* giscus theme mapped onto this site's coral / paper tokens (D03 + C-01). */
+/* giscus theme — the site's coral / paper palette applied to the comment iframe (D03 + C-01).
+   Loaded through `data-theme="https://<site>/giscus/giscus.css"`, so every token below
+   lives inside the giscus iframe and never leaks into the page. */
+
+html,
 main {
-  --color-prettylights-syntax-comment: #8a7363;
-  --color-prettylights-syntax-string: #a4503a;
-  --color-accent-fg: #b94638;
-  --color-accent-emphasis: #d45c48;
-  --color-accent-muted: rgba(212, 92, 72, 0.4);
-  --color-accent-subtle: #fff3e8;
-  --color-attention-fg: #9a6700;
-  --color-danger-fg: #b94638;
+  color-scheme: light;
+
+  /* text */
   --color-fg-default: #4a342b;
   --color-fg-muted: #7a6555;
   --color-fg-subtle: #9a8371;
+  --color-fg-on-emphasis: #fffdf8;
+
+  /* surfaces */
   --color-canvas-default: #fffdf8;
   --color-canvas-overlay: #fffdf8;
   --color-canvas-inset: #f7f0e2;
   --color-canvas-subtle: #f7f0e2;
+
+  /* lines */
   --color-border-default: #d9c2a4;
   --color-border-muted: #e6d7c2;
-  --color-neutral-muted: rgba(217, 194, 164, 0.4);
+  --color-neutral-muted: rgba(217, 194, 164, .4);
+  --color-neutral-emphasis: #c9ae8c;
+  --color-neutral-subtle: rgba(217, 194, 164, .25);
+
+  /* coral accents */
+  --color-accent-fg: #b94638;
+  --color-accent-emphasis: #d45c48;
+  --color-accent-muted: rgba(212, 92, 72, .4);
+  --color-accent-subtle: #fff3e8;
+  --color-primer-border-active: #e87961;
+  --color-primer-shadow-focus: 0 0 0 3px rgba(212, 92, 72, .22);
+
+  /* semantics */
+  --color-success-fg: #4f7a4f;
+  --color-success-emphasis: #5f8f5f;
+  --color-success-subtle: #eef6ea;
+  --color-attention-fg: #9a6700;
+  --color-attention-subtle: #fff7e0;
+  --color-danger-fg: #b94638;
+  --color-danger-emphasis: #d45c48;
+  --color-danger-subtle: #fdeceb;
+
+  /* buttons */
+  --color-btn-text: #4a342b;
   --color-btn-bg: #fff8ee;
   --color-btn-border: #d9c2a4;
   --color-btn-hover-bg: #fff3e8;
   --color-btn-hover-border: #d45c48;
   --color-btn-active-bg: #f7e8d8;
+  --color-btn-active-border: #c9ae8c;
+  --color-btn-selected-bg: #f7e8d8;
+  --color-btn-primary-text: #ffffff;
   --color-btn-primary-bg: #d45c48;
   --color-btn-primary-border: #b94638;
   --color-btn-primary-hover-bg: #b94638;
-  --color-btn-primary-text: #ffffff;
-  --color-btn-text: #4a342b;
+  --color-btn-primary-hover-border: #a03a2d;
+  --color-btn-primary-selected-bg: #b94638;
+  --color-btn-primary-disabled-text: rgba(255, 253, 248, .85);
+  --color-btn-primary-disabled-bg: #e5a99d;
+  --color-btn-primary-disabled-border: #e5a99d;
+
   --color-selected-bg: #fff3e8;
   --color-selected-border: #e87961;
-  font-family: "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", sans-serif;
+
+  /* code highlighting */
+  --color-prettylights-syntax-comment: #8a7363;
+  --color-prettylights-syntax-string: #a4503a;
+  --color-prettylights-syntax-keyword: #b94638;
+  --color-prettylights-syntax-entity: #8a5a2b;
+  --color-prettylights-syntax-variable: #6b5240;
+  --color-prettylights-syntax-constant: #9a6700;
+  --color-prettylights-syntax-entity-tag: #8a5a2b;
+  --color-prettylights-syntax-storage-modifier-import: #6b5240;
+  --color-prettylights-syntax-markup-heading: #b94638;
+}
+
+/* giscus ships its own stylesheets after this file, so the few properties that
+   carry the site's identity are pinned with !important. */
+html,
+body {
+  background: #fffdf8 !important;
+  margin: 0;
+}
+
+body,
+main {
+  font-family: "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", sans-serif !important;
+  font-size: 14px;
+  line-height: 1.75;
   color: #4a342b;
 }
 
-main .gsc-comment-box,
-main .gsc-comment {
-  border-radius: 2px;
-  box-shadow: none;
+main {
+  padding: 0;
 }
 
-main .gsc-comment-box-textarea {
-  border-radius: 2px;
+/* ---------- thread shell: same double rule as the site's paper frames ---------- */
+.gsc-comment,
+.gsc-comment-box,
+.gsc-reply-box {
+  border: 1px solid #d9c2a4 !important;
+  border-radius: 2px !important;
   background: #fffdf8;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .7), 0 1px 0 rgba(164, 80, 58, .05);
 }
 
-main .gsc-comment-box-tabs {
+.gsc-comment-box {
+  border-color: #c9ae8c;
+}
+
+.gsc-comment-box-tabs {
+  border-color: #d9c2a4;
   border-radius: 2px 2px 0 0;
+  background: #fff8ee;
 }
 
-main .gsc-comment-box-main {
+.gsc-comment-box-main {
   border-color: #d9c2a4;
 }
 
-main .gsc-timeline > .gsc-comment {
-  border: 1px solid #d9c2a4;
+.gsc-comment-box-textarea {
+  border-radius: 2px;
   background: #fffdf8;
+  color: #4a342b;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.75;
 }
 
-main .gsc-comment-author-avatar img {
-  border-radius: 2px;
+.gsc-comment-box-textarea:focus {
+  outline: none;
+  border-color: #d45c48;
+  box-shadow: 0 0 0 3px rgba(212, 92, 72, .16);
 }
 
-main .gsc-reply-box {
-  border: 1px solid #d9c2a4;
-  border-radius: 2px;
-  background: #fffaf2;
-}
-
-main .gsc-comment-box-write {
+.gsc-comment-box-write,
+.gsc-comment-box-preview {
   color: #4a342b;
 }
 
-main a {
-  color: #b94638;
+.gsc-reply-box {
+  background: #fffaf2;
 }
 
+.gsc-reply-box .gsc-comment-box-tabs {
+  background: transparent;
+}
+
+/* ---------- headings, counts and author names use the site's serif ---------- */
+.gsc-comment-author-name,
+.gsc-comments-count,
+.gsc-homepage-buttons a,
+.gsc-timeline > .gsc-comment .gsc-comment-header b {
+  font-family: Georgia, "SimSun", "Songti SC", serif !important;
+  letter-spacing: .01em;
+}
+
+.gsc-comments-count {
+  color: #4a342b;
+  font-size: 15px;
+}
+
+.gsc-comment-header,
+.gsc-comment-author {
+  border-color: #e6d7c2;
+}
+
+.gsc-comment-author-avatar img,
+main img.avatar {
+  border-radius: 2px;
+  border: 1px solid #d9c2a4;
+}
+
+.gsc-comment-reactions .gsc-reaction-btn,
+.gsc-reactions button {
+  border-color: #e6d7c2;
+  background: #fffdf8;
+  border-radius: 2px;
+}
+
+.gsc-reactions button:hover,
+.gsc-reaction-btn:hover {
+  border-color: #d45c48 !important;
+  background: #fff3e8 !important;
+}
+
+.gsc-reactions-count {
+  color: #7a6555;
+  font-size: 12px;
+}
+
+/* ---------- markdown body ---------- */
+.markdown-body {
+  font-family: inherit !important;
+  font-size: 14px;
+  line-height: 1.85;
+  color: #4a342b;
+}
+
+.markdown-body a,
+main a {
+  color: #b94638;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.markdown-body a:hover,
 main a:hover {
   color: #d45c48;
 }
 
-main .btn-primary {
+.markdown-body blockquote {
+  border-left: 3px solid #e87961;
+  background: rgba(255, 248, 238, .7);
+  color: #7a6555;
+  padding: .12em .9em;
+  margin-left: 0;
+}
+
+.markdown-body pre,
+.markdown-body code {
+  background: #f7f0e2;
+  border-radius: 2px;
+  font-family: "Cascadia Code", Consolas, "Courier New", monospace;
+}
+
+.markdown-body pre {
+  border: 1px solid #e6d7c2;
+}
+
+.markdown-body hr {
+  background: #e6d7c2;
+}
+
+.markdown-body table th,
+.markdown-body table td {
+  border-color: #e6d7c2;
+}
+
+.markdown-body img {
+  border-radius: 2px;
+}
+
+/* ---------- buttons ---------- */
+.btn,
+.btn-sm {
+  border-radius: 2px !important;
+  font-family: inherit !important;
+  font-size: 12px;
+  letter-spacing: .04em;
+  transition: background .16s, border-color .16s, color .16s;
+}
+
+.btn-primary {
   background: #d45c48;
   border-color: #b94638;
   color: #fff;
+}
+
+.btn-primary:hover:not([disabled]) {
+  background: #b94638;
+  border-color: #a03a2d;
+  color: #fff;
+}
+
+.btn:focus-visible,
+.btn-primary:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(212, 92, 72, .22);
+}
+
+/* ---------- misc chrome ---------- */
+.gsc-comment-box-tabs button,
+.gsc-comment-box-tabs a {
+  color: #7a6555;
+}
+
+.gsc-comment-box-tabs button[aria-current='true'],
+.gsc-comment-box-tabs button.selected {
+  color: #b94638;
+  border-color: #e87961;
+}
+
+.gsc-comments-sort,
+.gsc-comment-footer,
+.gsc-comment-replies-count {
+  color: #9a8371;
+  font-size: 12px;
+}
+
+.gsc-timeline {
+  border-color: #e6d7c2;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #d9c2a4;
+  border-radius: 2px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #c9ae8c;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
 }

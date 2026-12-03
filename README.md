@@ -8,7 +8,7 @@ Everything is Markdown; the site is fully static with **no client framework, no 
 
 - **Design source of truth**: `C:\Users\m1334\Desktop\personal-site-design` (`design-decisions-ui-v2.md` → `ui-spec-v2.md` → `architecture-ui-v3.md`)
 - **Stack**: Astro 5 ＋ TypeScript ＋ Markdown content collections ＋ build-time search index; the runtime is two plain TS scripts
-- **Current size**: 3 demo articles, 2 demo papers (both bilingual), 18 links, 22 static pages, 36 browser smoke checks
+- **Current size**: 3 demo articles, 2 demo papers (both bilingual), 18 links, 22 static pages, 37 browser smoke checks
 - **Content state**: only demo content is kept (`rich-content-sampler`, `quiet-pages`, `winter-notebook` and two papers).
   Everything else was removed; add your own via [7. Writing content](#7-writing-content) and [8. Sample templates](#8-sample-templates).
 
@@ -116,7 +116,7 @@ npm run fetch-visits                         # snapshot-mode visit total (needs 
 ```text
 D:\blog
 ├─ astro.config.mjs        site URL, Markdown plugin chain, thumbnail guard, sitemap
-├─ site.config.ts          site identity and giscus environment variables
+├─ site.config.ts          site identity, giscus identifiers and visit counter
 ├─ tsconfig.json           strict mode; public/vendor is excluded from type checking
 ├─ public/
 │  ├─ assets/              background, character art, gallery, sample media / models / shaders / files
@@ -124,7 +124,7 @@ D:\blog
 │  ├─ vendor/basis/        KTX2 transcoder (downloaded only when a .ktx2 texture is used)
 │  └─ robots.txt / .nojekyll / favicon
 ├─ scripts/
-│  ├─ smoke.mjs            36 browser smoke checks
+│  ├─ smoke.mjs            37 browser smoke checks
 │  ├─ new-post.mjs         bilingual article scaffold
 │  ├─ fetch-repos.mjs      build-time GitHub snapshot
 │  └─ fetch-visits.mjs     snapshot-mode visit total (Umami)
@@ -357,8 +357,9 @@ Data lives in `src/data/resources.json` with the fields `name` `url` `cat` `tag`
 
 - Left: the `❀ A note for visitors` card plus a bottom-aligned counter (28px number + `notes so far`).
 - Right: the comments component (`kind="guestbook"`) under the `❀ Messages` heading.
-- **Two modes**: without giscus it uses a **local thread** (`localStorage`; replies, delete, optional name, 600 characters);
-  once configured it embeds GitHub Discussions.
+- **Live thread**: the `❀ Messages` block mounts giscus (GitHub Discussions, `Announcements` category) — reading needs
+  no account, writing needs a GitHub sign-in. Clear `giscusDefaults` in `site.config.ts` to fall back to the local
+  thread (`localStorage`; replies, delete, optional name, 600 characters).
 - **Three counter states**: `… checking` → `N notes so far`; if no metadata arrives within 6 seconds it shows
   `— count unavailable` and **never** a misleading 0.
 
@@ -695,7 +696,7 @@ Reference them as `/assets/...`: `public/` is the site root.
 npm run check      # types and schemas
 npm run build      # prints thumbnail / asset / paper-fence warnings
 npm run preview    # look at it
-npm run smoke      # 36 automated checks
+npm run smoke      # 37 automated checks
 ```
 
 ---
@@ -794,13 +795,18 @@ export const siteConfig = {
   githubUser: 'airy1236',
   githubProfile: 'https://github.com/airy1236',
   giscus: {
-    repo: import.meta.env.PUBLIC_GISCUS_REPO ?? '',
-    repoId: import.meta.env.PUBLIC_GISCUS_REPO_ID ?? '',
-    category: import.meta.env.PUBLIC_GISCUS_CATEGORY ?? 'Guestbook',
-    categoryId: import.meta.env.PUBLIC_GISCUS_CATEGORY_ID ?? ''
+    repo: import.meta.env.PUBLIC_GISCUS_REPO || giscusDefaults.repo,
+    repoId: import.meta.env.PUBLIC_GISCUS_REPO_ID || giscusDefaults.repoId,
+    category: import.meta.env.PUBLIC_GISCUS_CATEGORY || giscusDefaults.category,
+    categoryId: import.meta.env.PUBLIC_GISCUS_CATEGORY_ID || giscusDefaults.categoryId
   }
 } as const;
 ```
+
+`giscusDefaults` (same file) holds the public identifiers of
+`airy1236/airy1236.github.io` — repository `R_kgDOWFBldA`, `Announcements` category
+`DIC_kwDOWFBldM4DMi2h` — so comments work on a fresh clone with no `.env`. Clear those four values to fall back to the
+local browser-only thread; env vars always win over the defaults, so a fork only needs `PUBLIC_GISCUS_*`.
 
 When you change the site identity, usually update three places: `site.config.ts` (name/author/GitHub),
 `site` in `astro.config.mjs`, and the Sitemap URL in `public/robots.txt`.
@@ -809,9 +815,9 @@ When you change the site identity, usually update three places: `site.config.ts`
 
 | Variable | Purpose |
 | --- | --- |
-| `PUBLIC_GISCUS_REPO` | `owner/repo`; empty means the local thread |
+| `PUBLIC_GISCUS_REPO` | `owner/repo`; unset means the repository baked into `site.config.ts` |
 | `PUBLIC_GISCUS_REPO_ID` | repository ID from giscus |
-| `PUBLIC_GISCUS_CATEGORY` | discussion category name (default `Guestbook`) |
+| `PUBLIC_GISCUS_CATEGORY` | discussion category name (default `Announcements`) |
 | `PUBLIC_GISCUS_CATEGORY_ID` | category ID |
 
 CI uses additional build-time variables: `GITHUB_TOKEN`, `GITHUB_USER`, and — only for the `snapshot` visit provider —
@@ -839,24 +845,38 @@ Recolouring the site means editing those variables.
 
 ## 10. Comments
 
-### 10.1 Local thread out of the box
+Comments are live: `airy1236/airy1236.github.io` → **Announcements**, rendered through giscus and themed by
+`public/giscus/giscus.css`. One discussion per `pathname`, so every article, paper and the guestbook has its own thread.
 
-Without giscus, articles, papers and the guestbook use a local thread (`localStorage["senren_comments_v1"]`):
+### 10.1 What the page does
 
-- replies (two levels), delete, optional nickname, 600-character limit;
-- readers show `stored in this browser`, and the guestbook counter reads the local count;
-- **visible only in this browser** — nothing syncs across devices.
+- `Comments.astro` renders a `data-giscus` container carrying every option; `app.ts` builds the official
+  `<script src="https://giscus.app/client.js">` from those `data-*` attributes and appends it once per page.
+- **Options** (`giscusOptions` in `site.config.ts`): `mapping: 'pathname'`, `strict: false`,
+  `reactionsEnabled: true`, `emitMetadata: true`, `inputPosition: 'bottom'`. Emitting metadata stays on because
+  `bootGiscusMetadata()` reads `totalCommentCount` from that `postMessage` to drive the guestbook counter.
+- **Language**: `en` on English pages, `zh-CN` under `/zh/…`.
+- **Theme**: `data-theme="https://<site>/giscus/giscus.css"` — a custom theme, not a built-in one, so the thread
+  inherits the coral-on-paper palette, the 2px corners and the serif author names.
+- **Lazy and optional**: the frame loads with `loading="lazy"` when you scroll near it, and
+  **Setting → Reading → Hide comments** stops it from mounting at all.
 
-### 10.2 Wiring real giscus
+### 10.2 Fallback thread
 
-1. Enable **Discussions** on the repository and install the [giscus App](https://github.com/apps/giscus).
-2. Open <https://giscus.app>, pick the repository and a category (a dedicated `Guestbook` category works well), and copy
-   `repoId` and `categoryId`.
-3. Copy `.env.example` to `.env` and fill it in; in CI use **Settings → Variables** with the same names.
-4. After `npm run build`, `Comments.astro` renders a `data-giscus` container and `app.ts` injects the official script.
-5. The theme is `public/giscus/giscus.css` (pointed at by `data-theme` as an absolute URL).
+Clear `giscusDefaults` in `site.config.ts` (or leave the whole file alone and set every `PUBLIC_GISCUS_*` to nothing)
+and the local thread comes back: `localStorage["senren_comments_v1"]`, two reply levels, delete, optional nickname,
+600 characters, readers show `stored in this browser`, and the guestbook counter reads the local count.
 
-### 10.3 Counter states
+### 10.3 Pointing a fork at its own repository
+
+1. Enable **Discussions** on your repository and install the [giscus App](https://github.com/apps/giscus).
+2. Open <https://giscus.app>, pick the repository and a category with the **Announcements** type (giscus recommends it:
+   new discussions are then created only by maintainers and the giscus bot), and copy `repoId` / `categoryId`.
+3. Either edit `giscusDefaults` in `site.config.ts` or define the four `PUBLIC_GISCUS_*` variables in CI
+   (**Settings → Variables**); env wins.
+4. `public/giscus/giscus.css` stays where it is — keep `siteConfig.url` correct, because the theme URL is absolute.
+
+### 10.4 Counter states
 
 | State | Trigger | Display |
 | --- | --- | --- |
@@ -864,7 +884,7 @@ Without giscus, articles, papers and the guestbook use a local thread (`localSto
 | `ready` | `discussion` event with `totalCommentCount` | `N` + `notes so far` |
 | `unavailable` | nothing within 6 seconds / network failure | `—` + `count unavailable` (**never** 0) |
 
-### 10.4 What it deliberately cannot do
+### 10.5 What it deliberately cannot do
 
 giscus owns its DOM inside the iframe, so this site cannot inject elements. Three-level nesting, `↳ Name` badges,
 `− Hide replies`, custom pagination and a `N notes · M threads` counter are therefore out of scope — known differences,
@@ -959,7 +979,7 @@ npm ci
 npm run check         # 0 errors / 0 warnings / 0 hints
 npm run build         # 22 pages, no [content]/[paper]/[model]/[audio] warnings
 npm run preview       # in another terminal
-npm run smoke         # all 36 checks pass
+npm run smoke         # all 37 checks pass
 ```
 
 ---
@@ -972,9 +992,9 @@ npm run smoke         # all 36 checks pass
 | --- | --- |
 | `npm run check` | Astro templates + TypeScript types + content schemas |
 | `npm run build` | 22 static pages, build-time guard warnings, output integrity |
-| `npm run smoke` | Real browser (local Chrome) behaviour, 36 checks |
+| `npm run smoke` | Real browser (local Chrome) behaviour, 37 checks |
 
-### 13.2 What smoke covers (36 checks)
+### 13.2 What smoke covers (37 checks)
 
 | Group | Checks |
 | --- | --- |
@@ -984,6 +1004,7 @@ npm run smoke         # all 36 checks pass
 | Rich content | All fences render, Mermaid zoom below 100%, rich media on demand (loads only after a click when auto-load is off) |
 | 3D | All 7 model frames `ready`, format sequence, 2 textured, 2 with shaders, the two-texture slot and badge |
 | Visit counter | `data-visits` provider attribute, six zero-padded digits or the `—` fallback |
+| Comments | giscus script carries repo / repo-id / category / `pathname` mapping / custom theme URL, `<code>zh-CN</code>` under `/zh`, and the local form stays out of the way |
 | Media | Real audio/video playback (`currentTime` advances, `videoWidth > 0`), two sources each, poster |
 | Other | Paper figure caption and tag links, resource search mode, settings persistence, local guestbook, language switch, resource filter, legacy deep link, 404 |
 
@@ -1025,8 +1046,9 @@ an unsupported format, and a 404 on the model URL.
 Make sure `public/vendor/basis/basis_transcoder.js` and `.wasm` exist (they are copied to `dist/vendor/basis/`).
 
 **The giscus thread never appears?**
-All four `PUBLIC_GISCUS_*` values are required; with any missing it silently falls back to the local thread. It is also
-hidden when **Hide comments = On**.
+Check that **Setting → Reading → Hide comments** is off, that the page has a `[data-giscus]` container
+(`Comments.astro`), and that `giscusDefaults` in `site.config.ts` still holds a public repository with **Discussions**
+enabled, the giscus App installed and a matching category ID. A wrong `categoryId` yields an empty frame, not an error.
 
 **`Get-Content` shows garbled Chinese in PowerShell?**
 PowerShell 5.1 reads UTF-8 as ANSI. The file is fine; use `node` or VS Code to inspect it.
@@ -1071,7 +1093,7 @@ Start `npm run preview` in another terminal and confirm `http://localhost:4321/`
 | File | Purpose |
 | --- | --- |
 | `astro.config.mjs` | Site URL, Markdown plugin chain, sitemap, thumbnail guard |
-| `site.config.ts` | Site identity and giscus environment variables |
+| `site.config.ts` | Site identity, giscus identifiers, visit counter |
 | `src/content.config.ts` | zod schemas and glob loaders for posts / papers |
 | `src/lib/remark-fences.mjs` | 7 fences → manuscript frames; paper interception and asset warnings |
 | `src/lib/rehype-frames.mjs` | Code blocks / images → `CODE n` / `FIGURE n` |
@@ -1085,7 +1107,7 @@ Start `npm run preview` in another terminal and confirm `http://localhost:4321/`
 | `src/components/ArticleView.astro` | Article reader and previous/next |
 | `src/components/PaperView.astro` | Two-column paper sheet |
 | `src/components/Comments.astro` | giscus or the local thread |
-| `scripts/smoke.mjs` | 36 browser smoke checks |
+| `scripts/smoke.mjs` | 37 browser smoke checks |
 | `scripts/new-post.mjs` | Bilingual article scaffold |
 | `scripts/fetch-repos.mjs` | Build-time repository snapshot |
 | `scripts/fetch-visits.mjs` | Snapshot-mode visit total (Umami) |

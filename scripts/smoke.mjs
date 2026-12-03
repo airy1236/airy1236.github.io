@@ -77,6 +77,31 @@ await check('visit counter asks a live provider', async () => {
   }
 });
 
+await check('giscus thread is wired with the site repository', async () => {
+  await page.goto(base + '/guestbook/', { waitUntil: 'load' });
+  await page.waitForFunction(() => document.querySelector('.giscus-shell script[src*="giscus.app/client.js"]'));
+  const conf = await page.locator('.giscus-shell script[src*="giscus.app/client.js"]').evaluate((el) => ({
+    repo: el.getAttribute('data-repo'),
+    repoId: el.getAttribute('data-repo-id'),
+    category: el.getAttribute('data-category'),
+    categoryId: el.getAttribute('data-category-id'),
+    mapping: el.getAttribute('data-mapping'),
+    theme: el.getAttribute('data-theme'),
+    lang: el.getAttribute('data-lang')
+  }));
+  assert(conf.repo === 'airy1236/airy1236.github.io', `unexpected repo ${conf.repo}`);
+  assert(conf.repoId?.startsWith('R_'), 'repo id missing');
+  assert(conf.category === 'Announcements' && conf.categoryId?.startsWith('DIC_'), 'category mismatch');
+  assert(conf.mapping === 'pathname', `mapping is ${conf.mapping}`);
+  assert(/\/giscus\/giscus\.css$/.test(conf.theme || ''), `theme url is ${conf.theme}`);
+  assert(conf.lang === 'en', `lang is ${conf.lang}`);
+  const zh = await page.evaluate(async (url) => {
+    const res = await fetch(url);
+    return res.text();
+  }, base + '/zh/posts/quiet-pages/');
+  assert(zh.includes('data-lang="zh-CN"'), 'zh page should request zh-CN');
+});
+
 await check('search by tag', async () => {
   await page.goto(base + '/articles/?q=tag%3Aminimalism', { waitUntil: 'networkidle' });
   await page.waitForTimeout(600);
@@ -312,16 +337,22 @@ await check('settings persist', async () => {
   await page.locator('[data-pref="showRibbon"] button[data-val="on"]').click();
 });
 
-await check('guestbook local thread', async () => {
+await check('guestbook falls back to the local thread only when giscus is off', async () => {
   await page.goto(base + '/guestbook/', { waitUntil: 'networkidle' });
-  await page.fill('.cmt-name', 'Smoke test');
-  await page.fill('.cmt-text', 'Hello from the smoke test.');
-  await page.click('.cmt-form button[type="submit"]');
-  await page.waitForTimeout(200);
-  assert((await page.locator('.cmt-item').count()) === 1, 'note not rendered');
-  assert((await page.locator('#gbStat').innerText()) === '1', 'count not updated');
-  await page.reload({ waitUntil: 'networkidle' });
-  assert((await page.locator('.cmt-item').count()) === 1, 'note did not persist');
+  const configured = await page.locator('[data-comments]').getAttribute('data-giscus-configured');
+  if (configured === 'true') {
+    assert((await page.locator('.cmt-form').count()) === 0, 'local form should not render next to giscus');
+    assert((await page.locator('.giscus-shell iframe').count()) === 1, 'giscus iframe missing');
+  } else {
+    await page.fill('.cmt-name', 'Smoke test');
+    await page.fill('.cmt-text', 'Hello from the smoke test.');
+    await page.click('.cmt-form button[type="submit"]');
+    await page.waitForTimeout(200);
+    assert((await page.locator('.cmt-item').count()) === 1, 'note not rendered');
+    assert((await page.locator('#gbStat').innerText()) === '1', 'count not updated');
+    await page.reload({ waitUntil: 'networkidle' });
+    assert((await page.locator('.cmt-item').count()) === 1, 'note did not persist');
+  }
 });
 
 await check('language switch', async () => {

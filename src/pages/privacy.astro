@@ -34,16 +34,18 @@ import Chibi from '../components/Chibi.astro';
 
           <h3 id="privacy">Privacy</h3>
           <p>
-            This is a personal, non-commercial study site. It has no account system, no advertising and no
-            analytics script. The pages are static files, so nothing about your reading is stored on a server.
-            The only thing counted is a plain hit total on the title screen — see the next section.
+            This is a personal, non-commercial study site. It has no account system of its own, no advertising and
+            no analytics script. The pages are static files, so nothing about your reading is stored on a server.
+            Two things are the exception, both described below: a plain hit counter on the title screen, and the
+            GitHub-backed comment thread.
           </p>
 
           <h3 id="third-parties">Third parties</h3>
           <ul class="doc-list">
-            <li><b>giscus.app / github.com</b> — only when a repository is configured, and only on pages with
-              comments. The embedded thread is served by GitHub Discussions and signing in requires a GitHub
-              account. You can disable the embed in
+            <li><b>giscus.app / github.com</b> — the comment thread on articles, papers and the guestbook is served
+              by GitHub Discussions through giscus, and is loaded lazily once you scroll to it. Reading the thread
+              needs no account; writing a comment or adding a reaction signs you in to GitHub, and from then on
+              GitHub's own cookies apply inside the embedded frame. You can stop the frame from loading at all in
               <a href="/setting/">Setting → Reading → Hide comments</a>.</li>
             <li><b>avatars.githubusercontent.com</b> — profile images shown inside the embedded giscus thread.</li>
             <li><b>api.github.com</b> — called by the nightly GitHub Actions build for the Repository snapshot

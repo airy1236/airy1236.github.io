@@ -1,5 +1,5 @@
 ---
-import { siteConfig, isGiscusConfigured } from '../../site.config';
+import { siteConfig, giscusOptions, isGiscusConfigured } from '../../site.config';
 
 interface Props {
   pageId: string;
@@ -10,7 +10,7 @@ const { pageId, kind = 'article' } = Astro.props;
 const configured = isGiscusConfigured;
 const heading = kind === 'guestbook' ? '❀ Messages' : 'Comments';
 const themeUrl = new URL('/giscus/giscus.css', siteConfig.url).href;
-const category = kind === 'guestbook' ? siteConfig.giscus.category : `${siteConfig.giscus.category}`;
+const lang = Astro.url.pathname.startsWith('/zh') ? 'zh-CN' : 'en';
 ---
 <section
   class:list={['cmt', kind === 'guestbook' && 'gb']}
@@ -31,8 +31,14 @@ const category = kind === 'guestbook' ? siteConfig.giscus.category : `${siteConf
         data-giscus
         data-repo={siteConfig.giscus.repo}
         data-repo-id={siteConfig.giscus.repoId}
-        data-category={category}
+        data-category={siteConfig.giscus.category}
         data-category-id={siteConfig.giscus.categoryId}
+        data-mapping={giscusOptions.mapping}
+        data-strict={giscusOptions.strict ? '1' : '0'}
+        data-reactions={giscusOptions.reactionsEnabled ? '1' : '0'}
+        data-emit-metadata={giscusOptions.emitMetadata ? '1' : '0'}
+        data-input-position={giscusOptions.inputPosition}
+        data-lang={lang}
         data-theme={themeUrl}
         data-term={pageId}
       />

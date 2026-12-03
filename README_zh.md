@@ -8,7 +8,7 @@
 
 - **设计真值源**：`C:\Users\m1334\Desktop\personal-site-design`（`design-decisions-ui-v2.md` → `ui-spec-v2.md` → `architecture-v3-ui.md`）
 - **技术栈**：Astro 5 ＋ TypeScript ＋ Markdown 内容集合 ＋ 构建期搜索索引；运行时只有两个原生 TS 脚本
-- **当前规模**：3 篇演示文章、2 篇演示论文（均中英双语）、18 条资源、22 个静态页面、36 项浏览器冒烟测试
+- **当前规模**：3 篇演示文章、2 篇演示论文（均中英双语）、18 条资源、22 个静态页面、37 项浏览器冒烟测试
 - **内容状态**：仓库只保留演示内容（`rich-content-sampler`、`quiet-pages`、`winter-notebook` 与两篇论文），
   其余草稿已删除；正式内容由你按 [7. 内容写作指南](#7-内容写作指南) 与 [8. 样例模板](#8-样例模板) 自行补充
 
@@ -115,7 +115,7 @@ npm run fetch-visits                    # snapshot 模式抓访问量（需 Umam
 ```text
 D:\blog
 ├─ astro.config.mjs        站点地址、Markdown 插件链、缩略图守卫、sitemap
-├─ site.config.ts          站点名/作者/GitHub/giscus 环境变量（单一真值源）
+├─ site.config.ts          站点名/作者/GitHub/giscus 标识/访客计数（单一真值源）
 ├─ tsconfig.json           严格模式；public/vendor 不参与类型检查
 ├─ public/
 │  ├─ assets/              背景、立绘、图集、示例媒体 / 模型 / 着色器 / 附件
@@ -123,7 +123,7 @@ D:\blog
 │  ├─ vendor/basis/        KTX2 转译器（仅在使用 .ktx2 纹理时加载）
 │  └─ robots.txt / .nojekyll / favicon
 ├─ scripts/
-│  ├─ smoke.mjs            36 项浏览器冒烟测试
+│  ├─ smoke.mjs            37 项浏览器冒烟测试
 │  ├─ new-post.mjs         新建双语文章骨架
 │  ├─ fetch-repos.mjs      构建期 GitHub 仓库快照
 │  └─ fetch-visits.mjs     snapshot 模式的访问量（Umami）
@@ -344,8 +344,9 @@ D:\blog
 
 - 左侧：`❀ A note for visitors` 说明卡 + 贴底计数框（28px 数字 + `notes so far`）。
 - 右侧：评论组件（`kind="guestbook"`），标题 `❀ Messages`。
-- **两种形态**：未配置 giscus 时使用**本地线程**（`localStorage`，可回复、可删除、名字可选、正文 600 字上限）；
-  配置后换成 GitHub Discussions。
+- **实时线程**：`❀ Messages` 区块挂载 giscus（GitHub Discussions，`Announcements` 分类）—— 读不需要账号，
+  写需要登录 GitHub。清空 `site.config.ts` 的 `giscusDefaults` 会退回本地线程（`localStorage`，可回复、可删除、
+  名字可选、正文 600 字上限）。
 - **计数三态**：`… checking`（等待元数据）→ `N notes so far`；6 秒内没收到就显示 `— count unavailable`，**绝不显示 0 误导**。
 
 ### 5.10 设置 `/setting/`
@@ -676,7 +677,7 @@ src/content/posts/<slug>/
 npm run check      # 类型与 schema
 npm run build      # 会打印缩略图/素材/论文围栏告警
 npm run preview    # 人工看一眼
-npm run smoke      # 36 项自动检查
+npm run smoke      # 37 项自动检查
 ```
 
 ---
@@ -775,13 +776,17 @@ export const siteConfig = {
   githubUser: 'airy1236',
   githubProfile: 'https://github.com/airy1236',
   giscus: {
-    repo: import.meta.env.PUBLIC_GISCUS_REPO ?? '',
-    repoId: import.meta.env.PUBLIC_GISCUS_REPO_ID ?? '',
-    category: import.meta.env.PUBLIC_GISCUS_CATEGORY ?? 'Guestbook',
-    categoryId: import.meta.env.PUBLIC_GISCUS_CATEGORY_ID ?? ''
+    repo: import.meta.env.PUBLIC_GISCUS_REPO || giscusDefaults.repo,
+    repoId: import.meta.env.PUBLIC_GISCUS_REPO_ID || giscusDefaults.repoId,
+    category: import.meta.env.PUBLIC_GISCUS_CATEGORY || giscusDefaults.category,
+    categoryId: import.meta.env.PUBLIC_GISCUS_CATEGORY_ID || giscusDefaults.categoryId
   }
 } as const;
 ```
+
+`giscusDefaults`（同文件）里预置了 `airy1236/airy1236.github.io` 的公开标识——仓库 `R_kgDOWFBldA`、
+`Announcements` 分类 `DIC_kwDOWFBldM4DMi2h`，所以克隆下来不写 `.env` 评论也能直接工作。把那四项清空即可退回本地线程；
+环境变量优先级高于默认值，fork 时只配 `PUBLIC_GISCUS_*` 即可。
 
 改站点身份时通常要同时改：`site.config.ts`（名称/作者/GitHub）、`astro.config.mjs` 的 `site`、
 `public/robots.txt` 的 Sitemap 地址。
@@ -790,9 +795,9 @@ export const siteConfig = {
 
 | 变量 | 作用 |
 | --- | --- |
-| `PUBLIC_GISCUS_REPO` | `owner/repo`，为空则使用本地线程 |
+| `PUBLIC_GISCUS_REPO` | `owner/repo`；不设则用 `site.config.ts` 里预置的仓库 |
 | `PUBLIC_GISCUS_REPO_ID` | giscus 生成的仓库 ID |
-| `PUBLIC_GISCUS_CATEGORY` | 讨论区分类名（默认 `Guestbook`） |
+| `PUBLIC_GISCUS_CATEGORY` | 讨论区分类名（默认 `Announcements`） |
 | `PUBLIC_GISCUS_CATEGORY_ID` | 分类 ID |
 
 CI 侧另有构建期变量：`GITHUB_TOKEN`、`GITHUB_USER`，以及**仅在 `snapshot` 计数模式下**需要的 `UMAMI_URL`、`UMAMI_WEBSITE_ID`、`UMAMI_SHARE_ID`、`UMAMI_TOKEN`。
@@ -818,23 +823,36 @@ CI 侧另有构建期变量：`GITHUB_TOKEN`、`GITHUB_USER`，以及**仅在 `s
 
 ## 10. 评论系统
 
-### 10.1 开箱即用的本地线程
+### 10.1 现在的形态
 
-未配置 giscus 时，文章、论文、留言板都用本地线程（`localStorage["senren_comments_v1"]`）：
+评论已接通：`airy1236/airy1236.github.io` → **Announcements** 分类，由 giscus 渲染，主题是仓库里的
+`public/giscus/giscus.css`。映射方式为 `pathname`，所以每篇文章、每篇论文、留言板各有一条独立讨论。
 
-- 支持回复（两级缩进）、删除、可选昵称、正文 600 字上限；
-- 文章页显示 `stored in this browser`，留言板计数读本地数量；
-- **仅当前浏览器可见**，换设备不同步。
+- `Comments.astro` 输出 `data-giscus` 容器并带上全部选项，`app.ts` 用这些 `data-*` 拼出官方
+  `<script src="https://giscus.app/client.js">`，每页只注入一次。
+- **选项**（`site.config.ts` 的 `giscusOptions`）：`mapping: 'pathname'`、`strict: false`、
+  `reactionsEnabled: true`、`emitMetadata: true`、`inputPosition: 'bottom'`。元数据开关保持开启，因为
+  `bootGiscusMetadata()` 要从那条 `postMessage` 里读 `totalCommentCount` 来驱动留言板计数。
+- **语言**：英文页 `en`，`/zh/…` 下自动切 `zh-CN`。
+- **主题**：`data-theme="https://<站点>/giscus/giscus.css"`，用的是自定义主题而不是内置配色，
+  珊瑚／纸白、2px 圆角、衬线作者名都与正文对齐。
+- **按需加载且可关**：`loading="lazy"`，滚到附近才加载；**Setting → Reading → Hide comments** 打开后完全不挂载。
 
-### 10.2 接入真实 giscus
+### 10.2 兜底的本地线程
 
-1. 在 GitHub 仓库开启 **Discussions**，安装 [giscus App](https://github.com/apps/giscus)。
-2. 打开 <https://giscus.app>，选仓库与分类（建议 `Announcements` 或自建 `Guestbook`），拿到 `repoId` 与 `categoryId`。
-3. 复制 `.env.example` 为 `.env` 填好；CI 里改用 **Settings → Variables** 设置同名变量。
-4. `npm run build` 后，`Comments.astro` 会输出 `data-giscus` 容器，由 `app.ts` 注入官方脚本。
-5. 主题用仓库内的 `public/giscus/giscus.css`（`data-theme` 指向它的绝对地址）。
+把 `site.config.ts` 里的 `giscusDefaults` 清空（或不用默认值、四个 `PUBLIC_GISCUS_*` 全空）后，本地线程会回来：
+`localStorage["senren_comments_v1"]`，两级回复、删除、可选昵称、600 字上限，页面显示 `stored in this browser`，
+留言板计数读本地数量。
 
-### 10.3 计数三态
+### 10.3 让 fork 用自己的仓库
+
+1. 在你的仓库开启 **Discussions**，安装 [giscus App](https://github.com/apps/giscus)。
+2. 打开 <https://giscus.app>，选仓库与 **Announcements** 类型分类（giscus 官方建议：这样新讨论只有维护者与
+   giscus 机器人能建），拿到 `repoId` 与 `categoryId`。
+3. 改 `site.config.ts` 的 `giscusDefaults`，或在 CI 的 **Settings → Variables** 配四个 `PUBLIC_GISCUS_*`（环境变量优先）。
+4. `public/giscus/giscus.css` 位置不变；主题地址是绝对 URL，所以 `siteConfig.url` 必须是最终域名。
+
+### 10.4 计数三态
 
 留言板左下计数框：
 
@@ -844,7 +862,7 @@ CI 侧另有构建期变量：`GITHUB_TOKEN`、`GITHUB_USER`，以及**仅在 `s
 | `ready` | 收到 `discussion` 事件的 `totalCommentCount` | `N` + `notes so far` |
 | `unavailable` | 6 秒内没收到 / 网络失败 | `—` + `count unavailable`（**绝不显示 0**） |
 
-### 10.4 明确不做的事
+### 10.5 明确不做的事
 
 giscus 的 DOM 由 GitHub 决定，无法插入自有元素。因此放弃三级嵌套、`↳ Name` 徽标、
 `− Hide replies`、自定义分页条与 `N notes · M threads` 计数——这些是已知差异，不是缺陷。
@@ -933,7 +951,7 @@ npm ci
 npm run check         # 0 errors / 0 warnings / 0 hints
 npm run build         # 50 页，无 [content]/[paper]/[model]/[audio] 告警
 npm run preview       # 另开终端
-npm run smoke         # 36 项全过
+npm run smoke         # 37 项全过
 ```
 
 ---
@@ -946,9 +964,9 @@ npm run smoke         # 36 项全过
 | --- | --- |
 | `npm run check` | Astro 模板 + TypeScript 类型 + 内容 schema |
 | `npm run build` | 50 个静态页、构建期守卫告警、产物完整性 |
-| `npm run smoke` | 真实浏览器（本机 Chrome）行为测试，36 项 |
+| `npm run smoke` | 真实浏览器（本机 Chrome）行为测试，37 项 |
 
-### 13.2 smoke 覆盖清单（36 项）
+### 13.2 smoke 覆盖清单（37 项）
 
 | 分组 | 检查 |
 | --- | --- |
@@ -958,6 +976,7 @@ npm run smoke         # 36 项全过
 | 富内容 | 7 类围栏渲染、Mermaid 缩放到 100% 以下、富媒体按需加载（关掉自动加载后点击才渲染） |
 | 3D | 7 个模型框全部 `ready`、格式序列、2 个带纹理、2 个带着色器、双纹理槽位与徽章 |
 | 访客计数 | `data-visits` 数据源属性、6 位补零数字或 `—` 兜底 |
+| 评论 | giscus 脚本带上 repo / repo-id / category / `pathname` 映射 / 自定义主题地址，`/zh` 下为 `zh-CN`，本地表单不再渲染 |
 | 媒体 | 音频/视频真实播放（`currentTime` 前进、`videoWidth > 0`）、双格式来源、poster |
 | 其他 | 论文 Figure 编号与标签链接、资源搜索模式、设置持久化、本地留言、语言切换、资源筛选、旧深链、404 |
 
@@ -996,7 +1015,9 @@ Mermaid / ECharts / Three.js / elk 都是按需 `import()` 的独立分块，这
 确认 `public/vendor/basis/basis_transcoder.js` 与 `.wasm` 存在（构建后会复制到 `dist/vendor/basis/`）。
 
 **Q：giscus 评论区不出现？**
-四个 `PUBLIC_GISCUS_*` 必须齐全；缺任意一个就会退回本地线程。设为 **Hide comments = On** 时也会隐藏。
+先确认 **Setting → Reading → Hide comments** 是关的，页面里存在 `[data-giscus]` 容器（`Comments.astro` 负责），
+再确认 `site.config.ts` 的 `giscusDefaults` 指向公开仓库且该仓库开启了 **Discussions**、装了 giscus App、
+分类 ID 对得上。`categoryId` 写错时表现为**空白评论区**，不会报错。
 
 **Q：PowerShell 里 `Get-Content` 显示中文乱码？**
 PS 5.1 按 ANSI 读取 UTF-8 文件导致，文件本身没问题；用 `node` 或 VS Code 查看即可。
@@ -1041,7 +1062,7 @@ PS 5.1 按 ANSI 读取 UTF-8 文件导致，文件本身没问题；用 `node` �
 | 文件 | 作用 |
 | --- | --- |
 | `astro.config.mjs` | 站点地址、Markdown 插件链、sitemap、缩略图守卫 |
-| `site.config.ts` | 站点身份与 giscus 环境变量 |
+| `site.config.ts` | 站点身份、giscus 标识、访客计数 |
 | `src/content.config.ts` | posts / papers 的 zod schema 与 glob loader |
 | `src/lib/remark-fences.mjs` | 7 类围栏 → 稿件框 HTML；论文围栏拦截与素材告警 |
 | `src/lib/rehype-frames.mjs` | 代码块 / 图片 → `CODE n` / `FIGURE n` |
@@ -1055,7 +1076,7 @@ PS 5.1 按 ANSI 读取 UTF-8 文件导致，文件本身没问题；用 `node` �
 | `src/components/ArticleView.astro` | 文章阅读页与上/下一篇 |
 | `src/components/PaperView.astro` | 论文白纸双栏页 |
 | `src/components/Comments.astro` | giscus / 本地线程 |
-| `scripts/smoke.mjs` | 36 项浏览器冒烟测试 |
+| `scripts/smoke.mjs` | 37 项浏览器冒烟测试 |
 | `scripts/new-post.mjs` | 新建双语文章骨架 |
 | `scripts/fetch-repos.mjs` | 构建期仓库快照 |
 | `scripts/fetch-visits.mjs` | snapshot 模式的访问量（Umami） |

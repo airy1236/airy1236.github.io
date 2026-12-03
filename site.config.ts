@@ -3,6 +3,19 @@
  * Values that need credentials come from build-time env vars so that CI can
  * inject them without committing secrets.
  */
+
+/**
+ * Public giscus identifiers (they are visible in the page anyway).
+ * Env vars win, so a fork can point at its own repository without editing this
+ * file; see README §9.2.
+ */
+const giscusDefaults = {
+  repo: 'airy1236/airy1236.github.io',
+  repoId: 'R_kgDOWFBldA',
+  category: 'Announcements',
+  categoryId: 'DIC_kwDOWFBldM4DMi2h'
+};
+
 export const siteConfig = {
   name: 'airy1236',
   title: 'airy1236',
@@ -14,16 +27,38 @@ export const siteConfig = {
   githubUser: 'airy1236',
   githubProfile: 'https://github.com/airy1236',
   giscus: {
-    repo: import.meta.env.PUBLIC_GISCUS_REPO ?? '',
-    repoId: import.meta.env.PUBLIC_GISCUS_REPO_ID ?? '',
-    category: import.meta.env.PUBLIC_GISCUS_CATEGORY ?? 'Guestbook',
-    categoryId: import.meta.env.PUBLIC_GISCUS_CATEGORY_ID ?? ''
+    repo: import.meta.env.PUBLIC_GISCUS_REPO || giscusDefaults.repo,
+    repoId: import.meta.env.PUBLIC_GISCUS_REPO_ID || giscusDefaults.repoId,
+    category: import.meta.env.PUBLIC_GISCUS_CATEGORY || giscusDefaults.category,
+    categoryId: import.meta.env.PUBLIC_GISCUS_CATEGORY_ID || giscusDefaults.categoryId
   }
 } as const;
 
 export const isGiscusConfigured = Boolean(
   siteConfig.giscus.repo && siteConfig.giscus.repoId && siteConfig.giscus.categoryId
 );
+
+/**
+ * Comment thread behaviour, mirroring the snippet giscus.app generates:
+ * one discussion per `pathname`, fuzzy title matching, reactions on the first
+ * post, and the input box under the thread.
+ *
+ * `emitMetadata` stays on: `bootGiscusMetadata()` reads the comment total from
+ * that message to drive the guestbook counter.
+ */
+export const giscusOptions: {
+  mapping: 'pathname' | 'url' | 'title' | 'og:title' | 'specific' | 'number';
+  strict: boolean;
+  reactionsEnabled: boolean;
+  emitMetadata: boolean;
+  inputPosition: 'top' | 'bottom';
+} = {
+  mapping: 'pathname',
+  strict: false,
+  reactionsEnabled: true,
+  emitMetadata: true,
+  inputPosition: 'bottom'
+};
 
 export type VisitProvider = 'snapshot' | 'visitorbadge' | 'busuanzi';
 

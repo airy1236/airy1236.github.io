@@ -1241,14 +1241,14 @@ function bootComments(): void {
       script.setAttribute('data-repo-id', giscus.dataset.repoId || '');
       script.setAttribute('data-category', giscus.dataset.category || '');
       script.setAttribute('data-category-id', giscus.dataset.categoryId || '');
-      script.setAttribute('data-mapping', 'specific');
+      script.setAttribute('data-mapping', giscus.dataset.mapping || 'pathname');
+      script.setAttribute('data-strict', giscus.dataset.strict || '0');
       script.setAttribute('data-term', giscus.dataset.term || '');
-      script.setAttribute('data-strict', '1');
-      script.setAttribute('data-reactions-enabled', '1');
-      script.setAttribute('data-emit-metadata', '1');
-      script.setAttribute('data-input-position', 'top');
+      script.setAttribute('data-reactions-enabled', giscus.dataset.reactions || '1');
+      script.setAttribute('data-emit-metadata', giscus.dataset.emitMetadata || '1');
+      script.setAttribute('data-input-position', giscus.dataset.inputPosition || 'bottom');
       script.setAttribute('data-theme', giscus.dataset.theme || 'light');
-      script.setAttribute('data-lang', 'en');
+      script.setAttribute('data-lang', giscus.dataset.lang || 'en');
       script.setAttribute('data-loading', 'lazy');
       giscus.appendChild(script);
     }
@@ -1298,9 +1298,10 @@ function bootGiscusMetadata(): void {
   if (window.location.pathname !== '/guestbook/') return;
   window.addEventListener('message', (event) => {
     if (event.origin !== 'https://giscus.app') return;
-    const payload = (event.data as { giscus?: { message?: string; discussion?: { totalCommentCount?: number } } })?.giscus;
-    if (!payload || payload.message !== 'discussion') return;
-    const total = payload.discussion?.totalCommentCount;
+    // giscus sends `{ giscus: { discussion } }` once the thread loads (and a
+    // `metadata` variant periodically); both carry the comment total.
+    const payload = (event.data as { giscus?: { discussion?: { totalCommentCount?: number } } })?.giscus;
+    const total = payload?.discussion?.totalCommentCount;
     if (typeof total !== 'number') return;
     giscusCountSeen = true;
     giscusTotal = total;
