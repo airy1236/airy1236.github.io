@@ -13,12 +13,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const out = path.resolve('src/data/visits.json');
-const base = (process.env.UMAMI_URL || 'https://api.umami.is').replace(/\/$/, '');
-const websiteId = process.env.UMAMI_WEBSITE_ID;
-const shareId = process.env.UMAMI_SHARE_ID;
-const apiKey = process.env.UMAMI_API_KEY;
-const token = process.env.UMAMI_TOKEN;
-const preferred = (process.env.UMAMI_METRIC || 'visitors').toLowerCase();
+/** Secrets pasted from a web UI often carry a trailing newline or spaces. */
+const env = (name) => (process.env[name] || '').trim();
+const base = (env('UMAMI_URL') || 'https://api.umami.is').replace(/\/+$/, '');
+const websiteId = env('UMAMI_WEBSITE_ID');
+const shareId = env('UMAMI_SHARE_ID');
+const apiKey = env('UMAMI_API_KEY');
+const token = env('UMAMI_TOKEN');
+const preferred = (env('UMAMI_METRIC') || 'visitors').toLowerCase();
 
 const today = new Date().toISOString().slice(0, 10).replace(/-/g, '.');
 
@@ -44,7 +46,10 @@ try {
   }
 
   const response = await fetch(url, { headers });
-  if (!response.ok) throw new Error(`analytics responded ${response.status}`);
+  if (!response.ok) {
+    const detail = await response.text().catch(() => '');
+    throw new Error(`analytics responded ${response.status} ${detail.slice(0, 120)}`.trim());
+  }
   const data = await response.json();
 
   const read = (metric) => {
