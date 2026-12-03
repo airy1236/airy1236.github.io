@@ -24,3 +24,27 @@ export const siteConfig = {
 export const isGiscusConfigured = Boolean(
   siteConfig.giscus.repo && siteConfig.giscus.repoId && siteConfig.giscus.categoryId
 );
+
+export type VisitProvider = 'snapshot' | 'visitorbadge' | 'busuanzi';
+
+/**
+ * Visitor counter on the title screen.
+ *
+ * `snapshot` prints the number frozen in src/data/visits.json at build time.
+ * `visitorbadge` and `busuanzi` ask a free third-party counter for a live
+ * figure from the browser, and keep the build-time snapshot when that request
+ * fails or when the visitor sends Do Not Track.
+ */
+export const visitsConfig: {
+  provider: VisitProvider;
+  /** Counter namespace; defaults to the site host when left empty. */
+  namespace: string;
+  /** Give up on the live request after this many milliseconds. */
+  timeoutMs: number;
+} = {
+  provider: 'visitorbadge',
+  namespace: 'airy1236.github.io',
+  timeoutMs: 6000
+};
+
+export const liveVisits = visitsConfig.provider !== 'snapshot';

@@ -62,6 +62,21 @@ await check('title arrow navigation', async () => {
   assert((await page.locator('#titleMenu .mi.on .cn').innerText()) === 'Repository', 'selection did not move');
 });
 
+await check('visit counter asks a live provider', async () => {
+  await page.goto(base + '/', { waitUntil: 'networkidle' });
+  const provider = await page.locator('[data-visits]').first().getAttribute('data-visits');
+  assert(provider === 'visitorbadge' || provider === 'busuanzi', `unexpected provider ${provider}`);
+  await page.waitForTimeout(2500);
+  const digits = (await page.locator('#visits .vd').allInnerTexts()).join('');
+  const empty = await page.locator('#visits .vd-empty').count();
+  if (empty === 0) {
+    assert(/^\d{6}$/.test(digits), `digits not zero-padded: ${digits}`);
+    assert((await page.locator('[data-visits-stamp]').innerText()).startsWith('live ·'), 'stamp did not switch to live');
+  } else {
+    assert((await page.locator('[data-visits-stamp]').innerText()) === 'no snapshot', 'fallback stamp missing');
+  }
+});
+
 await check('search by tag', async () => {
   await page.goto(base + '/articles/?q=tag%3Aminimalism', { waitUntil: 'networkidle' });
   await page.waitForTimeout(600);

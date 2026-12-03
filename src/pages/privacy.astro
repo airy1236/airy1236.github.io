@@ -34,8 +34,9 @@ import Chibi from '../components/Chibi.astro';
 
           <h3 id="privacy">Privacy</h3>
           <p>
-            This is a personal, non-commercial study site. It has no account system, no advertising, and no
-            analytics script. The pages are static files; nothing about your visit is sent to the author.
+            This is a personal, non-commercial study site. It has no account system, no advertising and no
+            analytics script. The pages are static files, so nothing about your reading is stored on a server.
+            The only thing counted is a plain hit total on the title screen — see the next section.
           </p>
 
           <h3 id="third-parties">Third parties</h3>
@@ -48,8 +49,13 @@ import Chibi from '../components/Chibi.astro';
             <li><b>api.github.com</b> — called by the nightly GitHub Actions build for the Repository snapshot
               and other build-time data. The guestbook count reads giscus metadata in the browser instead, so no
               extra GitHub API request is made by your visit.</li>
-            <li><b>No analytics, no CDN fonts, no tracking pixels.</b> The visit counter is a build-time number,
-              not a live request.</li>
+            <li><b>api.visitorbadge.io</b> — the counter on the title screen asks this free public service for a hit
+              total once per page load. The request carries your IP address and browser User-Agent, exactly like
+              any other web request, but no referring URL, no cookie from this site, and no identifier of your
+              own. If your browser sends <code>Do Not Track</code> the request is skipped and the box stays
+              blank.</li>
+            <li><b>No analytics, no CDN fonts, no tracking pixels.</b> Apart from the counter request above, a page
+              load contacts no third party.</li>
           </ul>
 
           <h3 id="local-data">Local data</h3>

@@ -8,7 +8,7 @@
 
 - **设计真值源**：`C:\Users\m1334\Desktop\personal-site-design`（`design-decisions-ui-v2.md` → `ui-spec-v2.md` → `architecture-v3-ui.md`）
 - **技术栈**：Astro 5 ＋ TypeScript ＋ Markdown 内容集合 ＋ 构建期搜索索引；运行时只有两个原生 TS 脚本
-- **当前规模**：3 篇演示文章、2 篇演示论文（均中英双语）、18 条资源、22 个静态页面、35 项浏览器冒烟测试
+- **当前规模**：3 篇演示文章、2 篇演示论文（均中英双语）、18 条资源、22 个静态页面、36 项浏览器冒烟测试
 - **内容状态**：仓库只保留演示内容（`rich-content-sampler`、`quiet-pages`、`winter-notebook` 与两篇论文），
   其余草稿已删除；正式内容由你按 [7. 内容写作指南](#7-内容写作指南) 与 [8. 样例模板](#8-样例模板) 自行补充
 
@@ -51,7 +51,7 @@
 ### 1.2 它特意不做什么
 
 - **不做移动端布局**：16:9 舞台等比缩放，小窗口文字会变小（设计决策 D01/D13）。
-- **不发浏览器端计数请求**：访问量与仓库列表都是构建期快照，页面自身不碰 `api.github.com`。
+- **不把浏览行为回传**：仓库列表仍是构建期快照，页面本身不碰 `api.github.com`；唯一的外发请求是标题页的访客计数徽章（见 §5.1，可在 `site.config.ts` 切换或关掉）。
 - **不引入客户端框架**：没有 React/Vue，交互由 `app.ts`（导航／搜索／设置／评论）和 `rich.ts`（富内容）承担。
 - **不做后台**：没有 CMS、登录或数据库；写作＝改 Markdown ＋ `git push`。
 
@@ -105,7 +105,7 @@ npm run smoke        # 浏览器冒烟测试（需要 preview 正在运行）
 ```powershell
 npm run new-post -- "文章标题" [slug]   # 生成双语文章骨架（默认 draft: true）
 npm run fetch-repos                     # 构建期抓 GitHub 仓库快照（需 GITHUB_TOKEN）
-npm run fetch-visits                    # 构建期抓访问量快照（需 Umami 变量）
+npm run fetch-visits                    # snapshot 模式抓访问量（需 Umami 变量）
 ```
 
 > `astro preview` 会缓存已读的静态文件。**重新 `build` 之后要重启 preview**，否则看到的是旧页面。
@@ -123,10 +123,10 @@ D:\blog
 │  ├─ vendor/basis/        KTX2 转译器（仅在使用 .ktx2 纹理时加载）
 │  └─ robots.txt / .nojekyll / favicon
 ├─ scripts/
-│  ├─ smoke.mjs            35 项浏览器冒烟测试
+│  ├─ smoke.mjs            36 项浏览器冒烟测试
 │  ├─ new-post.mjs         新建双语文章骨架
 │  ├─ fetch-repos.mjs      构建期 GitHub 仓库快照
-│  └─ fetch-visits.mjs     构建期访问量快照
+│  └─ fetch-visits.mjs     snapshot 模式的访问量（Umami）
 ├─ src/
 │  ├─ content.config.ts    两个内容集合的 zod schema
 │  ├─ content/posts/       文章：<slug>/index.md + index.zh.md
@@ -134,7 +134,7 @@ D:\blog
 │  ├─ data/
 │  │  ├─ resources.json    资源库条目
 │  │  ├─ repos.json        仓库快照（构建期生成）
-│  │  └─ visits.json       访问量快照（构建期生成）
+│  │  └─ visits.json       访问量兜底快照（snapshot 模式）
 │  ├─ layouts/BaseLayout.astro
 │  ├─ components/          Stage / Ribbon / SlotGrid / Pager / ListView /
 │  │                       ArticleView / PaperView / Comments / LangToggle / Visits
@@ -203,7 +203,7 @@ D:\blog
 
 | 路由 | 页面 | 说明 |
 | --- | --- | --- |
-| `/` | 标题页 | 背景大图 + 7 项菜单 + 构建期访客快照 + Privacy / Credits |
+| `/` | 标题页 | 背景大图 + 7 项菜单 + 实时访客计数 + Privacy / Credits |
 | `/profile/` | 个人简介 | 阅读页骨架，无标签、无评论 |
 | `/articles/` | 文章列表 | All / Recent / Archive / Search 四个标签，4×3 槽位 |
 | `/articles/page/<n>/` | 文章分页 | 从第 2 页起 `noindex`；演示内容只有 1 页，补满 13 条后会自动出现 |
@@ -242,8 +242,10 @@ D:\blog
 
 - **构成**：`.screen` 背景（`<picture>` 优先 WebP，失败时隐藏而不报错）＋ 7 项竖排菜单 ＋ 右上访客计数框 ＋ 右下 `Privacy · Credits`。
 - **键盘**：`↑` `↓` `←` `→` 在菜单间移动（选中态由 `.selbar` 珊瑚滑块跟随），`Enter` 进入；鼠标悬停或 Tab 聚焦也会移动选中。
-- **访客计数**：读 `src/data/visits.json`，展示 6 位补零的总访问量；`title`、`aria-label`、`.v-stamp` 都标注“构建期快照 + 日期”，
-  数据缺失时显示 `—`，绝不发浏览器请求。
+- **访客计数**：`Visits.astro` 上的 `data-visits` 会在每次加载时向免费第三方计数器要一次总数，拿到后逐位翻牌补零到 6 位。
+  数据源由 `site.config.ts` 的 `visitsConfig.provider` 决定（`visitorbadge` / `busuanzi` / `snapshot`）；
+  请求失败、超时或访客开启 `Do Not Track` 时，保留 `src/data/visits.json` 里的快照，`.v-stamp` 会写清来源（`live · …` 或 `data as of …`），
+  完全没有快照则显示 `—`。
 - **旧深链**：`/?screen=<key>` 会被重定向到对应真路由（只对已知 key 生效）。
 
 ### 5.2 Profile `/profile/`
@@ -361,7 +363,7 @@ D:\blog
 | Content | External links in a new tab | On / Off | 站外链接自动加 `target="_blank"` + `rel` |
 | | Show tag lines on slots | On / Off | 隐藏列表槽位与阅读页的标签行 |
 | | Auto-load diagrams and 3D | On / Off | 富媒体停在 `pending`，点击画布才加载 |
-| Data | 访问快照 | 只读 | 构建期数字 + 数据日期，不可重置 |
+| Data | 访客计数 | 只读 | 标题页实时总点击数；取不到时显示快照日期 |
 | | Privacy notice | 链接 | 跳到 `/privacy/` |
 | | Export my local data | 按钮 | 下载偏好 JSON |
 | | Clear local data | 按钮 | 清空偏好、阅读位置与本地留言 |
@@ -370,7 +372,7 @@ D:\blog
 
 ### 5.11 Privacy / 404 / RSS
 
-- `/privacy/`：隐私与版权说明，含第三方域名清单（`giscus.app`、`github.com`、`avatars.githubusercontent.com`、`api.github.com`）
+- `/privacy/`：隐私与版权说明，含第三方域名清单（`giscus.app`、`github.com`、`avatars.githubusercontent.com`、`api.github.com`、`api.visitorbadge.io`）
   与本地存储说明。
 - `/404`：标题页风格的错误卡 `404 / This page is not in the script.` + `Return to title`。
 - `/rss.xml`：英文文章列表的 RSS 2.0；`/sitemap-index.xml` 由 `@astrojs/sitemap` 生成并排除分页。
@@ -674,7 +676,7 @@ src/content/posts/<slug>/
 npm run check      # 类型与 schema
 npm run build      # 会打印缩略图/素材/论文围栏告警
 npm run preview    # 人工看一眼
-npm run smoke      # 35 项自动检查
+npm run smoke      # 36 项自动检查
 ```
 
 ---
@@ -793,7 +795,7 @@ export const siteConfig = {
 | `PUBLIC_GISCUS_CATEGORY` | 讨论区分类名（默认 `Guestbook`） |
 | `PUBLIC_GISCUS_CATEGORY_ID` | 分类 ID |
 
-CI 侧另有构建期变量：`GITHUB_TOKEN`、`GITHUB_USER`、`UMAMI_URL`、`UMAMI_WEBSITE_ID`、`UMAMI_SHARE_ID`、`UMAMI_TOKEN`。
+CI 侧另有构建期变量：`GITHUB_TOKEN`、`GITHUB_USER`，以及**仅在 `snapshot` 计数模式下**需要的 `UMAMI_URL`、`UMAMI_WEBSITE_ID`、`UMAMI_SHARE_ID`、`UMAMI_TOKEN`。
 
 ### 9.3 `astro.config.mjs`
 
@@ -865,19 +867,27 @@ giscus 的 DOM 由 GitHub 决定，无法插入自有元素。因此放弃三级
 `npm run fetch-repos` 取 `api.github.com/users/<user>/repos?sort=updated&per_page=12`；
 失败时**保留旧快照**并打印警告，不会让构建失败。仓库当前带有 6 条示例数据。
 
-### 11.2 访问量快照 `src/data/visits.json`
+### 11.2 访客计数 `visitsConfig` + `src/data/visits.json`
 
-```json
-{ "total": 12864, "date": "2026.12.03", "status": "ready" }
-```
+标题页的计数框由 `site.config.ts` 里的 `visitsConfig` 驱动：
 
-`npm run fetch-visits` 读 Umami 分享 API；失败写 `{ "total": null, "status": "error" }`，
-页面显示 `—` + `data unavailable`。**口径是站点总访问量（PV），不是独立访客。**
+| `provider` | 计数框显示什么 |
+| --- | --- |
+| `visitorbadge`（默认） | 实时总数，来自 `api.visitorbadge.io`，每次加载发一次请求 |
+| `busuanzi` | 实时总数，来自 `busuanzi.ibruce.info`（JSONP，取 `site_uv`） |
+| `snapshot` | 只显示 `src/data/visits.json` 里冻结的数字，完全不发请求 |
+
+`namespace` 是计数桶的名字（默认站点域名），`timeoutMs` 限制实时请求的最长等待。请求失败、超时，或访客开启
+`Do Not Track` 时，组件保留快照并让 `.v-stamp` 显示 `data as of <日期>` 而不是 `live · …`。
+
+随项目发布的这个文件是空的（`{ "total": null, "status": "empty" }`），所以不会再有凭空的 12864 出现。
+如果你更想要构建期总数，把 `provider` 改成 `snapshot`，再让 `npm run fetch-visits` 从 Umami 分享 API 填数
+（接口不可达时它会写入 `{ "total": null, "status": "error" }`）。
 
 ### 11.3 夜间重建
 
-`.github/workflows/deploy.yml` 每晚 **03:17 UTC** 触发：先跑两个 fetch 脚本，再 `npm run build` 并部署。
-所以页面上的数字最多滞后 24 小时，且当天访问不计入。
+`.github/workflows/deploy.yml` 每晚 **03:17 UTC** 触发：刷新仓库快照、重新构建并部署，所以仓库数字最多滞后 24 小时。
+访客计数是实时的，不依赖重建 —— 夜间任务只在 `snapshot` 模式下刷新 `src/data/visits.json`。
 
 ### 11.4 图片与媒体优化
 
@@ -923,7 +933,7 @@ npm ci
 npm run check         # 0 errors / 0 warnings / 0 hints
 npm run build         # 50 页，无 [content]/[paper]/[model]/[audio] 告警
 npm run preview       # 另开终端
-npm run smoke         # 35 项全过
+npm run smoke         # 36 项全过
 ```
 
 ---
@@ -936,9 +946,9 @@ npm run smoke         # 35 项全过
 | --- | --- |
 | `npm run check` | Astro 模板 + TypeScript 类型 + 内容 schema |
 | `npm run build` | 50 个静态页、构建期守卫告警、产物完整性 |
-| `npm run smoke` | 真实浏览器（本机 Chrome）行为测试，35 项 |
+| `npm run smoke` | 真实浏览器（本机 Chrome）行为测试，36 项 |
 
-### 13.2 smoke 覆盖清单（35 项）
+### 13.2 smoke 覆盖清单（36 项）
 
 | 分组 | 检查 |
 | --- | --- |
@@ -947,6 +957,7 @@ npm run smoke         # 35 项全过
 | 搜索 | 标签查询、`⌘K`／`/` 聚焦、`mark` 高亮、URL 回写、幂等提示 |
 | 富内容 | 7 类围栏渲染、Mermaid 缩放到 100% 以下、富媒体按需加载（关掉自动加载后点击才渲染） |
 | 3D | 7 个模型框全部 `ready`、格式序列、2 个带纹理、2 个带着色器、双纹理槽位与徽章 |
+| 访客计数 | `data-visits` 数据源属性、6 位补零数字或 `—` 兜底 |
 | 媒体 | 音频/视频真实播放（`currentTime` 前进、`videoWidth > 0`）、双格式来源、poster |
 | 其他 | 论文 Figure 编号与标签链接、资源搜索模式、设置持久化、本地留言、语言切换、资源筛选、旧深链、404 |
 
@@ -1003,7 +1014,7 @@ PS 5.1 按 ANSI 读取 UTF-8 文件导致，文件本身没问题；用 `node` �
 | 素材版权 | `public/assets/` 内背景与立绘沿用《千恋＊万花》素材，**仅个人非商业学习用途**，风险由使用者承担；替换同名文件即可换成自己的图（C-04） |
 | giscus 结构 | DOM 由 GitHub 决定，只能对齐配色/字体/圆角，无法实现三级嵌套与自定义分页（C-01） |
 | 本地留言 | 未配置 giscus 时数据只在当前浏览器 |
-| 访问量口径 | 构建期 PV 快照，不是实时数据，也不是 UV |
+| 访问量口径 | 公开点击数：每次进标题页都会 +1，只能当页面浏览（PV），不是独立访客（UV） |
 | 搜索 | 连续子串匹配，没有分词、拼音、模糊拼写纠正 |
 | 论文富内容 | 只允许 Figure / 公式 / 表格 / 代码，其余一律不渲染 |
 
@@ -1044,10 +1055,10 @@ PS 5.1 按 ANSI 读取 UTF-8 文件导致，文件本身没问题；用 `node` �
 | `src/components/ArticleView.astro` | 文章阅读页与上/下一篇 |
 | `src/components/PaperView.astro` | 论文白纸双栏页 |
 | `src/components/Comments.astro` | giscus / 本地线程 |
-| `scripts/smoke.mjs` | 35 项浏览器冒烟测试 |
+| `scripts/smoke.mjs` | 36 项浏览器冒烟测试 |
 | `scripts/new-post.mjs` | 新建双语文章骨架 |
 | `scripts/fetch-repos.mjs` | 构建期仓库快照 |
-| `scripts/fetch-visits.mjs` | 构建期访问量快照 |
+| `scripts/fetch-visits.mjs` | snapshot 模式的访问量（Umami） |
 | `templates/` | 可直接复制的文章 / 论文模板 |
 | `docs/UI-SPEC.md`、`docs/screenshots/` | UI 基准与 15 张设计截图 |
 | `docs/legacy/senren-replica.html` | 改造前的单文件原型（不参与构建） |

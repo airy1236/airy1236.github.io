@@ -1365,9 +1365,100 @@ function bootFlash(): void {
   }
 }
 
+/* ------------------------------------------------------------------ */
+/* Visitor counter (live provider)                                     */
+/* ------------------------------------------------------------------ */
+
+const VISIT_DIGITS = 6;
+
+function paintVisits(box: HTMLElement, value: number): void {
+  const slot = box.querySelector<HTMLElement>('[data-visits-digits]');
+  if (!slot) return;
+  const digits = String(Math.max(0, Math.round(value))).padStart(VISIT_DIGITS, '0').slice(-VISIT_DIGITS);
+  slot.replaceChildren(
+    ...[...digits].map((digit, index) => {
+      const span = document.createElement('span');
+      span.className = 'vd';
+      span.textContent = digit;
+      span.style.animationDelay = `${index * 0.06}s`;
+      return span;
+    })
+  );
+}
+
+async function countWithVisitorBadge(namespace: string, timeoutMs: number): Promise<number> {
+  const controller = new AbortController();
+  const timer = window.setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const endpoint = `https://api.visitorbadge.io/api/visitors?path=${encodeURIComponent(namespace)}&label=Visitors`;
+    const response = await fetch(endpoint, {
+      mode: 'cors',
+      credentials: 'omit',
+      referrerPolicy: 'no-referrer',
+      signal: controller.signal
+    });
+    if (!response.ok) throw new Error(`counter responded ${response.status}`);
+    const badge = await response.text();
+    const label = /<title>([^<]*)<\/title>/i.exec(badge)?.[1] ?? /aria-label="([^"]*)"/i.exec(badge)?.[1] ?? '';
+    const tail = /(\d[\d,.]*)\s*$/.exec(label.trim());
+    const value = tail ? Number(tail[1].replace(/\D/g, '')) : Number.NaN;
+    if (!Number.isFinite(value)) throw new Error('counter payload unreadable');
+    return value;
+  } finally {
+    window.clearTimeout(timer);
+  }
+}
+
+function countWithBusuanzi(timeoutMs: number): Promise<number> {
+  return new Promise((resolve, reject) => {
+    const callback = `__visits${Date.now().toString(36)}`;
+    const store = window as unknown as Record<string, unknown>;
+    const script = document.createElement('script');
+    const finish = (settle: () => void): void => {
+      window.clearTimeout(timer);
+      delete store[callback];
+      script.remove();
+      settle();
+    };
+    const timer = window.setTimeout(() => finish(() => reject(new Error('counter timed out'))), timeoutMs);
+    store[callback] = (payload: { site_uv?: number; site_pv?: number }): void => {
+      const value = Number(payload?.site_uv ?? payload?.site_pv ?? Number.NaN);
+      finish(() => (Number.isFinite(value) ? resolve(value) : reject(new Error('counter payload unreadable'))));
+    };
+    script.src = `https://busuanzi.ibruce.info/busuanzi?jsonpCallback=${callback}`;
+    script.onerror = () => finish(() => reject(new Error('counter unreachable')));
+    document.head.append(script);
+  });
+}
+
+function bootVisits(): void {
+  const box = document.querySelector<HTMLElement>('[data-visits]');
+  const provider = box?.dataset.visits;
+  if (!box || !provider) return;
+  const stamp = box.querySelector<HTMLElement>('[data-visits-stamp]');
+  const resting = box.dataset.visitsFallback || 'counter unavailable';
+  const setStamp = (text: string): void => {
+    if (stamp) stamp.textContent = text;
+  };
+  if (navigator.doNotTrack === '1') {
+    setStamp(resting);
+    return;
+  }
+  const namespace = box.dataset.visitsNamespace || window.location.host;
+  const timeoutMs = Number(box.dataset.visitsTimeout) || 6000;
+  const request = provider === 'busuanzi' ? countWithBusuanzi(timeoutMs) : countWithVisitorBadge(namespace, timeoutMs);
+  void request
+    .then((value) => {
+      paintVisits(box, value);
+      setStamp(`live · ${provider === 'busuanzi' ? 'busuanzi' : 'visitorbadge.io'}`);
+    })
+    .catch(() => setStamp(resting));
+}
+
 function init(): void {
   applyPrefs(readPrefs());
   bootFlash();
+  bootVisits();
   bootTitleMenu();
   bootLegacyRedirect();
   bootList();

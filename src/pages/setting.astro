@@ -3,9 +3,13 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Stage from '../components/Stage.astro';
 import Ribbon from '../components/Ribbon.astro';
 import visits from '../data/visits.json';
+import { liveVisits, visitsConfig } from '../../site.config';
 
-const total = typeof visits.total === 'number' ? visits.total : null;
+const total = typeof visits.total === 'number' ? Number(visits.total) : null;
 const totalLabel = total === null ? '—' : total.toLocaleString('en-US');
+const totalNote = liveVisits
+  ? `Counted live by ${visitsConfig.provider} on the title screen · honours Do Not Track`
+  : `${totalLabel} · data as of ${visits.date}`;
 ---
 <BaseLayout title="Setting" description="Small preferences that really work — saved in this browser.">
   <Stage screen="settings" label="Setting">
@@ -116,8 +120,8 @@ const totalLabel = total === null ? '—' : total.toLocaleString('en-US');
 
         <div class="set-group" data-set-group="data" hidden>
           <div class="set-row">
-            <label>Total visits (snapshot)</label>
-            <span class="set-value">{totalLabel} · data as of {visits.date}</span>
+            <label>Total visits</label>
+            <span class="set-value">{totalNote}</span>
             <output></output>
           </div>
           <div class="set-row">

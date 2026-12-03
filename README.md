@@ -8,7 +8,7 @@ Everything is Markdown; the site is fully static with **no client framework, no 
 
 - **Design source of truth**: `C:\Users\m1334\Desktop\personal-site-design` (`design-decisions-ui-v2.md` → `ui-spec-v2.md` → `architecture-ui-v3.md`)
 - **Stack**: Astro 5 ＋ TypeScript ＋ Markdown content collections ＋ build-time search index; the runtime is two plain TS scripts
-- **Current size**: 3 demo articles, 2 demo papers (both bilingual), 18 links, 22 static pages, 35 browser smoke checks
+- **Current size**: 3 demo articles, 2 demo papers (both bilingual), 18 links, 22 static pages, 36 browser smoke checks
 - **Content state**: only demo content is kept (`rich-content-sampler`, `quiet-pages`, `winter-notebook` and two papers).
   Everything else was removed; add your own via [7. Writing content](#7-writing-content) and [8. Sample templates](#8-sample-templates).
 
@@ -51,7 +51,7 @@ Everything is Markdown; the site is fully static with **no client framework, no 
 ### 1.2 What it deliberately does not do
 
 - **No mobile layout** — the 16:9 stage scales, so text gets small in a small window (design decision D01/D13).
-- **No browser-side counting** — visit totals and repository lists are build-time snapshots; the page never calls `api.github.com`.
+- **No browser-side analytics** — repository lists stay build-time snapshots and the page never calls `api.github.com`; the one outbound request a page may make is the visit counter badge (see §5.1, switchable in `site.config.ts`).
 - **No client framework** — no React or Vue; `app.ts` (navigation, search, settings, comments) and `rich.ts` (rich content) do the work.
 - **No admin** — no CMS, login or database; writing means editing Markdown and pushing.
 
@@ -105,7 +105,7 @@ Content and data scripts:
 ```powershell
 npm run new-post -- "Article title" [slug]   # scaffold a bilingual article (draft: true)
 npm run fetch-repos                          # build-time GitHub snapshot (needs GITHUB_TOKEN)
-npm run fetch-visits                         # build-time visit snapshot (needs Umami variables)
+npm run fetch-visits                         # snapshot-mode visit total (needs Umami variables)
 ```
 
 > `astro preview` caches the static files it has already read. **Restart preview after every rebuild** or you will keep
@@ -124,10 +124,10 @@ D:\blog
 │  ├─ vendor/basis/        KTX2 transcoder (downloaded only when a .ktx2 texture is used)
 │  └─ robots.txt / .nojekyll / favicon
 ├─ scripts/
-│  ├─ smoke.mjs            35 browser smoke checks
+│  ├─ smoke.mjs            36 browser smoke checks
 │  ├─ new-post.mjs         bilingual article scaffold
 │  ├─ fetch-repos.mjs      build-time GitHub snapshot
-│  └─ fetch-visits.mjs     build-time visit snapshot
+│  └─ fetch-visits.mjs     snapshot-mode visit total (Umami)
 ├─ src/
 │  ├─ content.config.ts    zod schemas for both collections
 │  ├─ content/posts/       articles: <slug>/index.md + index.zh.md
@@ -135,7 +135,7 @@ D:\blog
 │  ├─ data/
 │  │  ├─ resources.json    link shelf entries
 │  │  ├─ repos.json        repository snapshot (generated at build time)
-│  │  └─ visits.json       visit snapshot (generated at build time)
+│  │  └─ visits.json       fallback visit total (snapshot mode)
 │  ├─ layouts/BaseLayout.astro
 │  ├─ components/          Stage / Ribbon / SlotGrid / Pager / ListView /
 │  │                       ArticleView / PaperView / Comments / LangToggle / Visits
@@ -207,7 +207,7 @@ D:\blog
 
 | Route | Page | Notes |
 | --- | --- | --- |
-| `/` | Title screen | Background, 7-item menu, build-time visit snapshot, Privacy / Credits |
+| `/` | Title screen | Background, 7-item menu, live visit counter, Privacy / Credits |
 | `/profile/` | Profile | Reader skeleton without tags or comments |
 | `/articles/` | Article list | All / Recent / Archive / Search tabs, 4×3 slots |
 | `/articles/page/<n>/` | Article pagination | `noindex` from page 2 on; the demo set fits on one page, so this appears once you pass 12 entries |
@@ -248,8 +248,11 @@ Non-page output: `/rss.xml` (English articles), `/sitemap-index.xml`, `/search-i
   the visit counter box at the top right, and `Privacy · Credits` at the bottom.
 - **Keyboard**: `↑` `↓` `←` `→` move the selection (the coral `.selbar` follows), `Enter` opens it; hovering or tabbing
   also moves the selection.
-- **Visit counter**: reads `src/data/visits.json` and shows a zero-padded 6-digit total; `title`, `aria-label` and
-  `.v-stamp` all state "build-time snapshot + date". Missing data renders `—` and never triggers a browser request.
+- **Visit counter**: `data-visits` in `Visits.astro` asks a free third-party counter once per page load and paints a
+  zero-padded 6-digit total, digit by digit with the `vflip` animation. `site.config.ts → visitsConfig.provider`
+  picks the source (`visitorbadge` · `busuanzi` · `snapshot`); if the request fails, times out or the visitor sends
+  `Do Not Track`, the build-time number from `src/data/visits.json` stays on screen and `.v-stamp` says where it came
+  from. With no snapshot at all the box shows `—`.
 - **Legacy deep links**: `/?screen=<key>` redirects to the matching route (only for known keys).
 
 ### 5.2 Profile `/profile/`
@@ -375,7 +378,7 @@ a flash of the wrong state.
 | Content | External links in a new tab | On / Off | Adds `target="_blank"` + `rel` to external links |
 | | Show tag lines on slots | On / Off | Hides tag lines on list slots and readers |
 | | Auto-load diagrams and 3D | On / Off | Rich media stays `pending` until the canvas is clicked |
-| Data | Visit snapshot | read-only | Build-time number + date, cannot be reset |
+| Data | Visit counter | read-only | Live hit total on the title screen; the snapshot date when a provider is unavailable |
 | | Privacy notice | link | Opens `/privacy/` |
 | | Export my local data | button | Downloads the preferences JSON |
 | | Clear local data | button | Removes preferences, reading positions and local comments |
@@ -386,7 +389,7 @@ changes only apply to the current visit.
 ### 5.11 Privacy / 404 / RSS
 
 - `/privacy/`: privacy and credits, including the third-party domain list (`giscus.app`, `github.com`,
-  `avatars.githubusercontent.com`, `api.github.com`) and how local storage is used.
+  `avatars.githubusercontent.com`, `api.github.com`, `api.visitorbadge.io`) and how local storage is used.
 - `/404`: a title-screen style card — `404 / This page is not in the script.` plus `Return to title`.
 - `/rss.xml`: RSS 2.0 for English articles; `/sitemap-index.xml` is produced by `@astrojs/sitemap` with pagination excluded.
 
@@ -692,7 +695,7 @@ Reference them as `/assets/...`: `public/` is the site root.
 npm run check      # types and schemas
 npm run build      # prints thumbnail / asset / paper-fence warnings
 npm run preview    # look at it
-npm run smoke      # 35 automated checks
+npm run smoke      # 36 automated checks
 ```
 
 ---
@@ -811,8 +814,8 @@ When you change the site identity, usually update three places: `site.config.ts`
 | `PUBLIC_GISCUS_CATEGORY` | discussion category name (default `Guestbook`) |
 | `PUBLIC_GISCUS_CATEGORY_ID` | category ID |
 
-CI uses additional build-time variables: `GITHUB_TOKEN`, `GITHUB_USER`, `UMAMI_URL`, `UMAMI_WEBSITE_ID`,
-`UMAMI_SHARE_ID`, `UMAMI_TOKEN`.
+CI uses additional build-time variables: `GITHUB_TOKEN`, `GITHUB_USER`, and — only for the `snapshot` visit provider —
+`UMAMI_URL`, `UMAMI_WEBSITE_ID`, `UMAMI_SHARE_ID`, `UMAMI_TOKEN`.
 
 ### 9.3 `astro.config.mjs`
 
@@ -885,19 +888,29 @@ not defects.
 `npm run fetch-repos` reads `api.github.com/users/<user>/repos?sort=updated&per_page=12`. On failure it **keeps the
 previous snapshot** and warns, so the build never breaks. The repository ships with 6 sample entries.
 
-### 11.2 Visit snapshot `src/data/visits.json`
+### 11.2 Visitor counter `visitsConfig` + `src/data/visits.json`
 
-```json
-{ "total": 12864, "date": "2026.12.03", "status": "ready" }
-```
+The counter on the title screen is driven by `visitsConfig` in `site.config.ts`:
 
-`npm run fetch-visits` asks the Umami share API; on failure it writes `{ "total": null, "status": "error" }` and the page
-shows `—` plus `data unavailable`. The number is **total page views**, not unique visitors.
+| `provider` | What the box shows |
+| --- | --- |
+| `visitorbadge` (default) | Live hit total from `api.visitorbadge.io`, one request per page load |
+| `busuanzi` | Live total from `busuanzi.ibruce.info` (JSONP, `site_uv`) |
+| `snapshot` | Only the number frozen in `src/data/visits.json`, no request at all |
+
+`namespace` names the counter bucket (defaults to the site host) and `timeoutMs` caps the live request. When it fails,
+times out, or the visitor sends `Do Not Track`, the component keeps the snapshot and `.v-stamp` shows `data as of
+<date>` instead of `live · …`.
+
+The shipped file is deliberately empty (`{ "total": null, "status": "empty" }`) so no imaginary number is ever shown.
+For a build-time total instead, set `provider: 'snapshot'` and let `npm run fetch-visits` fill the file from the Umami
+share API — it writes `{ "total": null, "status": "error" }` when the API is unreachable.
 
 ### 11.3 Nightly rebuild
 
-`.github/workflows/deploy.yml` runs at **03:17 UTC** every night: it snapshots both data files, builds and deploys.
-The numbers on the page can therefore be up to 24 hours old, and same-day visits are never counted.
+`.github/workflows/deploy.yml` runs at **03:17 UTC** every night: it refreshes the repository snapshot, rebuilds and
+deploys, so repository numbers can be up to 24 hours old. The visit counter is live and needs no rebuild — the nightly
+job only refreshes `src/data/visits.json` for the `snapshot` provider.
 
 ### 11.4 Image and media optimisation
 
@@ -946,7 +959,7 @@ npm ci
 npm run check         # 0 errors / 0 warnings / 0 hints
 npm run build         # 22 pages, no [content]/[paper]/[model]/[audio] warnings
 npm run preview       # in another terminal
-npm run smoke         # all 35 checks pass
+npm run smoke         # all 36 checks pass
 ```
 
 ---
@@ -959,9 +972,9 @@ npm run smoke         # all 35 checks pass
 | --- | --- |
 | `npm run check` | Astro templates + TypeScript types + content schemas |
 | `npm run build` | 22 static pages, build-time guard warnings, output integrity |
-| `npm run smoke` | Real browser (local Chrome) behaviour, 35 checks |
+| `npm run smoke` | Real browser (local Chrome) behaviour, 36 checks |
 
-### 13.2 What smoke covers (35 checks)
+### 13.2 What smoke covers (36 checks)
 
 | Group | Checks |
 | --- | --- |
@@ -970,6 +983,7 @@ npm run smoke         # all 35 checks pass
 | Search | Tag query, `⌘K` / `/` focus, `<mark>` highlighting, URL write-back |
 | Rich content | All fences render, Mermaid zoom below 100%, rich media on demand (loads only after a click when auto-load is off) |
 | 3D | All 7 model frames `ready`, format sequence, 2 textured, 2 with shaders, the two-texture slot and badge |
+| Visit counter | `data-visits` provider attribute, six zero-padded digits or the `—` fallback |
 | Media | Real audio/video playback (`currentTime` advances, `videoWidth > 0`), two sources each, poster |
 | Other | Paper figure caption and tag links, resource search mode, settings persistence, local guestbook, language switch, resource filter, legacy deep link, 404 |
 
@@ -1030,7 +1044,7 @@ Start `npm run preview` in another terminal and confirm `http://localhost:4321/`
 | Artwork licence | Background and character art in `public/assets/` come from *Senren\*Banka*; **personal, non-commercial study only**, used at your own risk. Replace the same file names with your own art (C-04) |
 | giscus DOM | GitHub owns the iframe DOM, so only colours and typography can be matched; no three-level nesting or custom pagination (C-01) |
 | Local comments | Without giscus, notes live in the current browser only |
-| Visit numbers | A build-time page-view snapshot: neither real-time nor unique visitors |
+| Visit numbers | A public hit counter: it grows on every title-screen load, so treat it as page views rather than unique readers |
 | Search | Consecutive substring matching — no tokenisation, pinyin or fuzzy spelling |
 | Paper rich content | Only figures, maths, tables and code; everything else is dropped |
 
@@ -1071,10 +1085,10 @@ Start `npm run preview` in another terminal and confirm `http://localhost:4321/`
 | `src/components/ArticleView.astro` | Article reader and previous/next |
 | `src/components/PaperView.astro` | Two-column paper sheet |
 | `src/components/Comments.astro` | giscus or the local thread |
-| `scripts/smoke.mjs` | 35 browser smoke checks |
+| `scripts/smoke.mjs` | 36 browser smoke checks |
 | `scripts/new-post.mjs` | Bilingual article scaffold |
 | `scripts/fetch-repos.mjs` | Build-time repository snapshot |
-| `scripts/fetch-visits.mjs` | Build-time visit snapshot |
+| `scripts/fetch-visits.mjs` | Snapshot-mode visit total (Umami) |
 | `templates/` | Copy-ready article and paper templates |
 | `docs/UI-SPEC.md`, `docs/screenshots/` | UI reference and 15 design screenshots |
 | `docs/legacy/senren-replica.html` | The original single-file prototype (not built) |
