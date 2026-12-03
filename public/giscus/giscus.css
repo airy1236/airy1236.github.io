@@ -170,8 +170,14 @@ main {
 
 .gsc-comment-author-avatar img,
 main img.avatar {
-  border-radius: 2px;
+  border-radius: 2px !important;
   border: 1px solid #d9c2a4;
+}
+
+/* giscus marks avatars and pills with Tailwind's rounded-full; the site is square-cornered. */
+main img.rounded-full,
+main .rounded-full {
+  border-radius: 2px !important;
 }
 
 .gsc-comment-reactions .gsc-reaction-btn,
