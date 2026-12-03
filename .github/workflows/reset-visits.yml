@@ -1,0 +1,38 @@
+name: Reset daily visitors
+
+# The hit counter feeds the badge on the title screen and has no reset API, so
+# the site switches to a fresh counter bucket every midnight. 16:00 UTC is
+# 00:00 Asia/Shanghai; the commit this job pushes triggers the Pages deploy.
+on:
+  schedule:
+    - cron: '0 16 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: visits
+  cancel-in-progress: false
+
+jobs:
+  reset:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Move to today's counter bucket
+        run: node scripts/reset-visits.mjs
+      - name: Commit when the bucket moved
+        run: |
+          if git diff --quiet -- src/data/visits.json; then
+            echo "Already on today's bucket."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/data/visits.json
+          git commit -m "chore(visits): start a new daily counter bucket"
+          git push

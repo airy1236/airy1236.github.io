@@ -900,6 +900,14 @@ giscus 的 DOM 由 GitHub 决定，无法插入自有元素。因此放弃三级
 跳转复用同一个数字，不会越刷越大。`namespace` 是计数桶名，`timeoutMs` 限制等待，浏览器发 `Do Not Track` 时直接
 不发请求。
 
+**每天凌晨清零**
+
+公开徽章没有重置接口，所以计数器用的是**换桶**：`src/data/visits.json` 里存一个 `bucket` 日期，`Visits.astro` 向
+`<namespace>/<bucket>` 取数，新桶自然从 0 开始。每晚 **00:00（Asia/Shanghai）**，`.github/workflows/reset-visits.yml`
+会跑 `scripts/reset-visits.mjs` 改写这个日期，它推的 commit 触发 Pages 部署，于是角标变成「今天的访客数」。
+数据没有被删除 —— 只是昨天的桶不再被读取。cron 是 `0 16 * * *`（16:00 UTC = 东八区 00:00）；要换时区改
+`RESET_TIMEZONE`，也可以在 Actions 页面手动 Run workflow。
+
 **Umami 同时运行，给作者自己看**
 
 `BaseLayout.astro` 还会挂 Umami 统计脚本（`<script defer src="https://cloud.umami.is/script.js" data-website-id="…"

@@ -78,7 +78,8 @@ await check('visit counter follows the configured provider', async () => {
     const empty = await page.locator('#visits .vd-empty').count();
     if (empty === 0) {
       assert(/^\d{6}$/.test(digits), `digits not zero-padded: ${digits}`);
-      assert((await page.locator('[data-visits-stamp]').innerText()).startsWith('live ·'), 'stamp did not switch to live');
+      const stampText = await page.locator('[data-visits-stamp]').innerText();
+      assert(/^(today ·|live ·)/.test(stampText), `stamp did not settle: ${stampText}`);
     }
   } else {
     // snapshot mode: no third-party request at all

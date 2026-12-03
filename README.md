@@ -923,6 +923,15 @@ build step — it answers on the first page load. It counts *hits*, not people, 
 session and caches the figure in `sessionStorage`: reloads and page-to-page navigation reuse it instead of inflating it.
 `namespace` names the counter bucket, `timeoutMs` caps the request, and `Do Not Track` skips it entirely.
 
+**Daily reset at 00:00**
+
+The public badge has no reset API, so the counter **rotates its bucket** instead: `src/data/visits.json` holds a `bucket`
+date, `Visits.astro` asks the counter for `<namespace>/<bucket>`, and a brand-new bucket starts at 0. Every night at
+00:00 Asia/Shanghai, `.github/workflows/reset-visits.yml` runs `scripts/reset-visits.mjs`, which rewrites that date; the
+commit it pushes triggers the Pages deploy, so the corner box reads "visitors today". Nothing is destroyed — yesterday's
+bucket simply stops being read. The cron is `0 16 * * *` (16:00 UTC = 00:00 UTC+8); set `RESET_TIMEZONE` to move it, and
+the workflow can also be run by hand from the Actions tab.
+
 **Umami runs alongside, for the author**
 
 `BaseLayout.astro` also ships the Umami tracker (`<script defer src="https://cloud.umami.is/script.js"

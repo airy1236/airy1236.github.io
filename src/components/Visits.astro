@@ -5,15 +5,19 @@ import { liveVisits, visitsConfig } from '../../site.config';
 const total = typeof visits.total === 'number' && visits.total >= 0 ? visits.total : null;
 const status = total === null ? (visits.status as string) || 'empty' : 'ready';
 const digits = total === null ? null : String(total).padStart(6, '0').slice(-6);
+/** Daily bucket written by .github/workflows/reset-visits.yml: a new bucket every midnight means a fresh counter. */
+const bucket = typeof (visits as { bucket?: unknown }).bucket === 'string' ? (visits as { bucket: string }).bucket : '';
+const namespace = bucket ? `${visitsConfig.namespace}/${bucket}` : visitsConfig.namespace;
 const snapshotStamp = status === 'ready' ? `data as of ${visits.date}` : status === 'error' ? 'data unavailable' : 'waiting for first sync';
 const stamp = liveVisits ? 'counting…' : snapshotStamp;
+const todayStamp = bucket ? `today · ${visits.date}` : 'counting…';
 const hint = liveVisits
-  ? `Live visitor count from ${visitsConfig.provider}, requested once per browser session — reloads reuse the same figure. The build-time snapshot stays if the request fails.`
+  ? `Visitors counted since midnight (Asia/Shanghai) on ${visits.date}. Asked once per browser session, so reloads reuse the same figure; the counter starts from zero every day.`
   : status === 'ready'
     ? `Site-wide unique visitors (Umami), frozen at build time on ${visits.date} and refreshed hourly.`
     : 'No visit snapshot yet — the first scheduled sync will fill this in.';
 const label = liveVisits
-  ? 'Visitor count for this site, counted live'
+  ? `Visitors today, ${visits.date}`
   : status === 'ready'
     ? `Total visits, snapshot as of ${visits.date}`
     : 'Total visits, waiting for the first snapshot';
@@ -22,9 +26,10 @@ const label = liveVisits
   class="visits"
   id="visits"
   data-visits={liveVisits ? visitsConfig.provider : undefined}
-  data-visits-namespace={visitsConfig.namespace}
+  data-visits-namespace={namespace}
   data-visits-timeout={String(visitsConfig.timeoutMs)}
   data-visits-fallback={snapshotStamp}
+  data-visits-today={todayStamp}
   title={hint}
   aria-label={label}
 >

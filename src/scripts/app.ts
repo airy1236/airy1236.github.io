@@ -1476,7 +1476,7 @@ function bootVisits(): void {
   const cached = readVisitCache(provider, namespace);
   if (cached !== null) {
     paintVisits(box, cached);
-    setStamp(`live · ${label}`);
+    setStamp(box.dataset.visitsToday || `live · ${label}`);
     if (stamp) stamp.title = 'Counted once in this browser session; reloads reuse the same figure.';
     return;
   }
@@ -1486,7 +1486,7 @@ function bootVisits(): void {
     .then((value) => {
       paintVisits(box, value);
       writeVisitCache(provider, namespace, value);
-      setStamp(`live · ${label}`);
+      setStamp(box.dataset.visitsToday || `live · ${label}`);
     })
     .catch(() => setStamp(resting));
 }
