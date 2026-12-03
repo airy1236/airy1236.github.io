@@ -6,15 +6,15 @@ abstract: "一段摘要。它会显示在 Abstract 下，同时进入搜索索�
 # ---- 可选 ----
 updated: 2026-02-01
 venue: "Preprint"
-venueType: "Preprint" # 也可以写 Conference / Journal / Workshop
+venueType: "Preprint"   # 也可以写 Conference / Journal / Workshop
 year: 2026
-doi: "10.0000/example" # 元信息行里显示为 "DOI ..."
-tags: [graphics, rendering] # 标签胶囊，点击跳到 Essays 的搜索视图
-keywords: [rendering, sampling] # tags 为空时作为搜索标签使用
+doi: "10.0000/example"   # 元信息行里显示为 "DOI ..."
+tags: [graphics, rendering]   # 标签胶囊，点击跳到 Papers 的搜索视图
+keywords: [rendering, sampling]   # tags 为空时作为搜索标签使用
 figure: "/assets/gallery/g6.webp"
 figureCaption: "图 1。把它换成正文里真正引用的图注。"
-pdf: "/assets/files/reading-list.pdf" # 可选：双栏下方的下载卡片
-extra: # 可选：双栏之后的补充段落
+pdf: "/assets/files/reading-list.pdf"   # 可选：双栏下方的下载卡片
+extra:   # 可选：双栏之后的补充段落
   - "致谢或附录段落。"
 draft: true
 

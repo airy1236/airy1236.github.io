@@ -13,9 +13,9 @@ export async function getStaticPaths() {
 
 const page = Number(Astro.params.page) || 2;
 ---
-<BaseLayout title={`Essays · page ${page}`} lang="zh" noindex>
-  <Stage screen="essays">
-    <Ribbon cn="Essays" en="ESSAYS" />
-    <ListView kind="paper" lang="zh" base="/zh/essays/" page={page} />
+<BaseLayout title={`Papers · page ${page}`} lang="zh" noindex>
+  <Stage screen="papers">
+    <Ribbon cn="Papers" en="PAPERS" />
+    <ListView kind="paper" lang="zh" base="/zh/papers/" page={page} />
   </Stage>
 </BaseLayout>

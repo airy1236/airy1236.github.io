@@ -8,7 +8,7 @@ Everything is Markdown; the site is fully static with **no client framework, no 
 
 - **Design source of truth**: `C:\Users\m1334\Desktop\personal-site-design` (`design-decisions-ui-v2.md` → `ui-spec-v2.md` → `architecture-ui-v3.md`)
 - **Stack**: Astro 5 ＋ TypeScript ＋ Markdown content collections ＋ build-time search index; the runtime is two plain TS scripts
-- **Current size**: 3 demo articles, 2 demo papers (both bilingual), 18 links, 22 static pages, 37 browser smoke checks
+- **Current size**: 3 demo articles, 2 demo papers (both bilingual), 18 links, 22 static pages, 38 browser smoke checks
 - **Content state**: only demo content is kept (`rich-content-sampler`, `quiet-pages`, `winter-notebook` and two papers).
   Everything else was removed; add your own via [7. Writing content](#7-writing-content) and [8. Sample templates](#8-sample-templates).
 
@@ -57,7 +57,7 @@ Everything is Markdown; the site is fully static with **no client framework, no 
 
 ### 1.3 Three rules that shape the design
 
-1. **Lists are slots, not card streams** — Articles/Essays always render a 4×3 grid of 12 cells; missing entries become hatched `NO DATA` slots.
+1. **Lists are slots, not card streams** — Articles/Papers always render a 4×3 grid of 12 cells; missing entries become hatched `NO DATA` slots.
 2. **Rich content always wears a manuscript frame** — code, figures, galleries, charts, 3D, media and attachments share one frame
    with a numbered tag and four states (`pending / ready / fallback / error`).
 3. **Papers only carry academic content** — figures, maths, GFM tables and plain code; every other fence is dropped at build time.
@@ -124,7 +124,7 @@ D:\blog
 │  ├─ vendor/basis/        KTX2 transcoder (downloaded only when a .ktx2 texture is used)
 │  └─ robots.txt / .nojekyll / favicon
 ├─ scripts/
-│  ├─ smoke.mjs            37 browser smoke checks
+│  ├─ smoke.mjs            38 browser smoke checks
 │  ├─ new-post.mjs         bilingual article scaffold
 │  ├─ fetch-repos.mjs      build-time GitHub snapshot
 │  └─ fetch-visits.mjs     snapshot-mode visit total (Umami)
@@ -212,8 +212,8 @@ D:\blog
 | `/articles/` | Article list | All / Recent / Archive / Search tabs, 4×3 slots |
 | `/articles/page/<n>/` | Article pagination | `noindex` from page 2 on; the demo set fits on one page, so this appears once you pass 12 entries |
 | `/posts/<slug>/` | Article reader | Toc, language switch, manuscript frames, previous/next, comments |
-| `/essays/` | Paper list | Same slot grid, meta line becomes `venue · date` |
-| `/essays/page/<n>/` | Paper pagination | Same as above |
+| `/papers/` | Paper list | Same slot grid, meta line becomes `venue · date` |
+| `/papers/page/<n>/` | Paper pagination | Same as above |
 | `/papers/<slug>/` | Paper | White two-column sheet: authors, affiliations, abstract, figure, tables, comments |
 | `/resources/` | Link shelf | Three columns: preview / card grid / categories and search |
 | `/repository/` | Repositories | Account panel and 2×3 cards, all from the build-time snapshot |
@@ -229,7 +229,7 @@ Non-page output: `/rss.xml` (English articles), `/sitemap-index.xml`, `/search-i
 
 | Parameter | Applies to | Meaning |
 | --- | --- | --- |
-| `tab` | `/articles/` `/essays/` | `recent` `archive` `search`; omitted means All |
+| `tab` | `/articles/` `/papers/` | `recent` `archive` `search`; omitted means All |
 | `q` | same lists, `/resources/` | Search term; `tag:<tag>` or `#<tag>` restricts to a tag |
 | `page` | same lists | Search result page (list pagination uses the real `/page/n/` path) |
 | `cat` | `/resources/` | Category key: `dev` `design` `type` `reading` `tools` `inspiration` |
@@ -248,11 +248,11 @@ Non-page output: `/rss.xml` (English articles), `/sitemap-index.xml`, `/search-i
   the visit counter box at the top right, and `Privacy · Credits` at the bottom.
 - **Keyboard**: `↑` `↓` `←` `→` move the selection (the coral `.selbar` follows), `Enter` opens it; hovering or tabbing
   also moves the selection.
-- **Visit counter**: `data-visits` in `Visits.astro` asks a free third-party counter once per page load and paints a
-  zero-padded 6-digit total, digit by digit with the `vflip` animation. `site.config.ts → visitsConfig.provider`
-  picks the source (`visitorbadge` · `busuanzi` · `snapshot`); if the request fails, times out or the visitor sends
-  `Do Not Track`, the build-time number from `src/data/visits.json` stays on screen and `.v-stamp` says where it came
-  from. With no snapshot at all the box shows `—`.
+- **Visit counter**: `data-visits` in `Visits.astro` asks a free third-party counter once per browser session (reloads
+  reuse the cached figure) and paints a zero-padded 6-digit total, digit by digit with the `vflip` animation.
+  `site.config.ts → visitsConfig.provider` picks the source (`visitorbadge` · `busuanzi` · `snapshot`); if the request
+  fails, times out or the visitor sends `Do Not Track`, the build-time number from `src/data/visits.json` stays on
+  screen and `.v-stamp` says where it came from. With no snapshot at all the box shows `—`.
 - **Legacy deep links**: `/?screen=<key>` redirects to the matching route (only for known keys).
 
 ### 5.2 Profile `/profile/`
@@ -260,7 +260,7 @@ Non-page output: `/rss.xml` (English articles), `/sitemap-index.xml`, `/search-i
 A short introduction on the reader skeleton, without tags or comments. The left column keeps the NO./category card and
 an optional table of contents; the footer only has `Back`. The chibi and its speech bubble live here too.
 
-### 5.3 Lists `/articles/` `/essays/`
+### 5.3 Lists `/articles/` `/papers/`
 
 All four tabs share one inline data island (`<script id="list-data">`); switching tabs never reloads the page.
 
@@ -281,7 +281,7 @@ All four tabs share one inline data island (`<script id="list-data">`); switchin
 
 | Item | Rule |
 | --- | --- |
-| Entry | Search tab only; `⌘K` / `Ctrl+K` / `/` jump here from anywhere (lists switch tab, resources enter search mode, other pages go to `/articles/?tab=search`, and Essays/paper pages go to `/essays/?tab=search`) |
+| Entry | Search tab only; `⌘K` / `Ctrl+K` / `/` jump here from anywhere (lists switch tab, resources enter search mode, other pages go to `/articles/?tab=search`, and paper pages go to `/papers/?tab=search`) |
 | Syntax | Plain words use consecutive substring matching (NFKC + lowercase); multiple words are AND; `tag:design` or `#design` filters by tag |
 | Fields | Articles: title, category, date, tags, body. Papers also index authors, affiliations and abstract |
 | Not indexed | Code blocks, inline code, maths, HTML tags, image syntax |
@@ -325,9 +325,9 @@ All four tabs share one inline data island (`<script id="list-data">`); switchin
   manuscript frame, numbering or copy button).
 - **Blocked content**: gallery / mermaid / echarts / model / file / audio / video — dropped at build time with a warning.
 - **Figure numbering**: write `Figure 1. …` in `figureCaption` yourself; the page never adds another number.
-- **Tags**: paper tags also go to `/essays/?q=tag%3A…#search`.
+- **Tags**: paper tags also go to `/papers/?q=tag%3A…#search`.
 - **Extras**: the `pdf:` field renders a download card after the columns; `extra:` appends paragraphs.
-- **Leaving**: `Back to list` always returns to `/essays/`; `Esc` does the same.
+- **Leaving**: `Back to list` always returns to `/papers/`; `Esc` does the same.
 
 ### 5.7 Link shelf `/resources/`
 
@@ -696,7 +696,7 @@ Reference them as `/assets/...`: `public/` is the site root.
 npm run check      # types and schemas
 npm run build      # prints thumbnail / asset / paper-fence warnings
 npm run preview    # look at it
-npm run smoke      # 37 automated checks
+npm run smoke      # 38 automated checks
 ```
 
 ---
@@ -912,25 +912,39 @@ previous snapshot** and warns, so the build never breaks. The repository ships w
 
 The counter on the title screen is driven by `visitsConfig` in `site.config.ts`:
 
-| `provider` | What the box shows |
-| --- | --- |
-| `visitorbadge` (default) | Live hit total from `api.visitorbadge.io`, one request per page load |
-| `busuanzi` | Live total from `busuanzi.ibruce.info` (JSONP, `site_uv`) |
-| `snapshot` | Only the number frozen in `src/data/visits.json`, no request at all |
+| `provider` | What the box shows | Distinct people? |
+| --- | --- | --- |
+| `visitorbadge` (default) | Live hit total from `api.visitorbadge.io` | No — every request increments it |
+| `busuanzi` | Live total from `busuanzi.ibruce.info` (`site_uv`) | Yes, by IP, no sign-up — but the service answered 502 when this was written |
+| `snapshot` | The number frozen in `src/data/visits.json`, no request at all | Yes — whatever Umami counts as unique visitors |
+
+**No self-inflation**: a hit counter increments on *every* request, so `bootVisits()` asks the provider once per browser
+session and caches the figure in `sessionStorage`; reloads and page-to-page navigation reuse it instead of adding to it.
+Only a new session (fresh tab after the browser closed, or another browser) asks again.
+
+**Want IP-unique visitors?** Telling people apart needs a backend; two options work on GitHub Pages:
+
+1. **Umami** (free cloud tier) — install their snippet in Umami, then add `UMAMI_URL` + `UMAMI_WEBSITE_ID`
+   (or `UMAMI_SHARE_ID`) as repository **secrets**, set `provider: 'snapshot'`, and
+   `.github/workflows/refresh-visits.yml` pulls the total **every hour**, committing only when it changed. The page
+   itself still makes no third-party request.
+2. **busuanzi** — set `provider: 'busuanzi'`: it reports `site_uv`, de-duplicated by IP, with no account. It is not the
+   default only because the service was returning 502 while this was written.
 
 `namespace` names the counter bucket (defaults to the site host) and `timeoutMs` caps the live request. When it fails,
 times out, or the visitor sends `Do Not Track`, the component keeps the snapshot and `.v-stamp` shows `data as of
 <date>` instead of `live · …`.
 
-The shipped file is deliberately empty (`{ "total": null, "status": "empty" }`) so no imaginary number is ever shown.
-For a build-time total instead, set `provider: 'snapshot'` and let `npm run fetch-visits` fill the file from the Umami
-share API — it writes `{ "total": null, "status": "error" }` when the API is unreachable.
+The shipped file is deliberately empty (`{ "total": null, "status": "empty" }`) so no imaginary number is ever shown;
+`npm run fetch-visits` fills it from the Umami share API and writes `{ "total": null, "status": "error" }` when that
+API is unreachable.
 
 ### 11.3 Nightly rebuild
 
 `.github/workflows/deploy.yml` runs at **03:17 UTC** every night: it refreshes the repository snapshot, rebuilds and
-deploys, so repository numbers can be up to 24 hours old. The visit counter is live and needs no rebuild — the nightly
-job only refreshes `src/data/visits.json` for the `snapshot` provider.
+deploys, so repository numbers can be up to 24 hours old. The visit counter is live and needs no rebuild;
+`.github/workflows/refresh-visits.yml` runs **hourly** and only commits (therefore only triggers a deploy) when the
+snapshot mode total actually moved.
 
 ### 11.4 Image and media optimisation
 
@@ -979,7 +993,7 @@ npm ci
 npm run check         # 0 errors / 0 warnings / 0 hints
 npm run build         # 22 pages, no [content]/[paper]/[model]/[audio] warnings
 npm run preview       # in another terminal
-npm run smoke         # all 37 checks pass
+npm run smoke         # all 38 checks pass
 ```
 
 ---
@@ -992,13 +1006,13 @@ npm run smoke         # all 37 checks pass
 | --- | --- |
 | `npm run check` | Astro templates + TypeScript types + content schemas |
 | `npm run build` | 22 static pages, build-time guard warnings, output integrity |
-| `npm run smoke` | Real browser (local Chrome) behaviour, 37 checks |
+| `npm run smoke` | Real browser (local Chrome) behaviour, 38 checks |
 
-### 13.2 What smoke covers (37 checks)
+### 13.2 What smoke covers (38 checks)
 
 | Group | Checks |
 | --- | --- |
-| Routes (17) | `/`, `/profile/`, `/articles/`, `/essays/`, `/posts/quiet-pages/`, `/posts/rich-content-sampler/`, `/papers/mining-attribute-subspaces/`, `/resources/`, `/repository/`, `/guestbook/`, `/setting/`, `/privacy/`, `/zh/articles/`, `/zh/posts/quiet-pages/`, `/zh/papers/mining-attribute-subspaces/`, `/rss.xml`, `/search-index.json` |
+| Routes (18) | `/`, `/profile/`, `/articles/`, `/papers/`, `/zh/papers/`, `/posts/quiet-pages/`, `/posts/rich-content-sampler/`, `/papers/mining-attribute-subspaces/`, `/resources/`, `/repository/`, `/guestbook/`, `/setting/`, `/privacy/`, `/zh/articles/`, `/zh/posts/quiet-pages/`, `/zh/papers/mining-attribute-subspaces/`, `/rss.xml`, `/search-index.json` |
 | Navigation and lists | Title-screen arrow keys, Previous/Next order, archive timeline |
 | Search | Tag query, `⌘K` / `/` focus, `<mark>` highlighting, URL write-back |
 | Rich content | All fences render, Mermaid zoom below 100%, rich media on demand (loads only after a click when auto-load is off) |
@@ -1107,7 +1121,7 @@ Start `npm run preview` in another terminal and confirm `http://localhost:4321/`
 | `src/components/ArticleView.astro` | Article reader and previous/next |
 | `src/components/PaperView.astro` | Two-column paper sheet |
 | `src/components/Comments.astro` | giscus or the local thread |
-| `scripts/smoke.mjs` | 37 browser smoke checks |
+| `scripts/smoke.mjs` | 38 browser smoke checks |
 | `scripts/new-post.mjs` | Bilingual article scaffold |
 | `scripts/fetch-repos.mjs` | Build-time repository snapshot |
 | `scripts/fetch-visits.mjs` | Snapshot-mode visit total (Umami) |

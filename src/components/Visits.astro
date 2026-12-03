@@ -8,7 +8,7 @@ const digits = total === null ? null : String(total).padStart(6, '0').slice(-6);
 const snapshotStamp = status === 'ready' ? `data as of ${visits.date}` : status === 'error' ? 'data unavailable' : 'no snapshot';
 const stamp = liveVisits ? 'counting…' : snapshotStamp;
 const hint = liveVisits
-  ? `Live visitor count from ${visitsConfig.provider}, requested once when this page loads. The build-time snapshot stays if the request fails.`
+  ? `Live visitor count from ${visitsConfig.provider}, requested once per browser session — reloads reuse the same figure. The build-time snapshot stays if the request fails.`
   : status === 'ready'
     ? `Site-wide total visits. Snapshot taken at build time on ${visits.date} — refreshed nightly.`
     : 'No visit snapshot is available for this build.';

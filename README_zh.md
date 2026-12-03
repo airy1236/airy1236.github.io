@@ -8,7 +8,7 @@
 
 - **设计真值源**：`C:\Users\m1334\Desktop\personal-site-design`（`design-decisions-ui-v2.md` → `ui-spec-v2.md` → `architecture-v3-ui.md`）
 - **技术栈**：Astro 5 ＋ TypeScript ＋ Markdown 内容集合 ＋ 构建期搜索索引；运行时只有两个原生 TS 脚本
-- **当前规模**：3 篇演示文章、2 篇演示论文（均中英双语）、18 条资源、22 个静态页面、37 项浏览器冒烟测试
+- **当前规模**：3 篇演示文章、2 篇演示论文（均中英双语）、18 条资源、22 个静态页面、38 项浏览器冒烟测试
 - **内容状态**：仓库只保留演示内容（`rich-content-sampler`、`quiet-pages`、`winter-notebook` 与两篇论文），
   其余草稿已删除；正式内容由你按 [7. 内容写作指南](#7-内容写作指南) 与 [8. 样例模板](#8-样例模板) 自行补充
 
@@ -57,7 +57,7 @@
 
 ### 1.3 设计里最重要的三条规则
 
-1. **列表是槽位，不是卡片流**：Articles／Essays 恒为 4×3 ＝ 12 格，不足补 `NO DATA` 斜纹空槽。
+1. **列表是槽位，不是卡片流**：Articles／Papers 恒为 4×3 ＝ 12 格，不足补 `NO DATA` 斜纹空槽。
 2. **富内容必须带“稿件框”**：所有重内容（代码、图、图集、图表、3D、媒体、附件）都套在同一套框里，
    带编号标签与四态（`pending / ready / fallback / error`）。
 3. **论文页只放学术内容**：Figure、公式、GFM 表格、普通代码块；其余围栏在构建期被丢弃。
@@ -123,7 +123,7 @@ D:\blog
 │  ├─ vendor/basis/        KTX2 转译器（仅在使用 .ktx2 纹理时加载）
 │  └─ robots.txt / .nojekyll / favicon
 ├─ scripts/
-│  ├─ smoke.mjs            37 项浏览器冒烟测试
+│  ├─ smoke.mjs            38 项浏览器冒烟测试
 │  ├─ new-post.mjs         新建双语文章骨架
 │  ├─ fetch-repos.mjs      构建期 GitHub 仓库快照
 │  └─ fetch-visits.mjs     snapshot 模式的访问量（Umami）
@@ -208,8 +208,8 @@ D:\blog
 | `/articles/` | 文章列表 | All / Recent / Archive / Search 四个标签，4×3 槽位 |
 | `/articles/page/<n>/` | 文章分页 | 从第 2 页起 `noindex`；演示内容只有 1 页，补满 13 条后会自动出现 |
 | `/posts/<slug>/` | 文章阅读页 | 目录、双语切换、稿件框、上/下一篇、评论 |
-| `/essays/` | 论文列表 | 与文章同一套槽位骨架，信息行换成 `venue · 日期` |
-| `/essays/page/<n>/` | 论文分页 | 同上 |
+| `/papers/` | 论文列表 | 与文章同一套槽位骨架，信息行换成 `venue · 日期` |
+| `/papers/page/<n>/` | 论文分页 | 同上 |
 | `/papers/<slug>/` | 论文页 | 白纸双栏：作者、机构、Abstract、Figure、表格、评论 |
 | `/resources/` | 资源库 | 三栏：详情预览 / 卡片网格 / 分类与搜索 |
 | `/repository/` | 仓库 | 左侧账号 + 2×3 卡片，全部来自构建期快照 |
@@ -225,7 +225,7 @@ D:\blog
 
 | 参数 | 适用 | 含义 |
 | --- | --- | --- |
-| `tab` | `/articles/` `/essays/` | `recent` `archive` `search`；缺省为 All |
+| `tab` | `/articles/` `/papers/` | `recent` `archive` `search`；缺省为 All |
 | `q` | 同上、`/resources/` | 搜索词；`tag:<tag>` 或 `#<tag>` 为标签限定 |
 | `page` | 同上 | 搜索结果的页码（列表分页走真实路径 `/page/n/`） |
 | `cat` | `/resources/` | 分类键：`dev` `design` `type` `reading` `tools` `inspiration` |
@@ -242,8 +242,8 @@ D:\blog
 
 - **构成**：`.screen` 背景（`<picture>` 优先 WebP，失败时隐藏而不报错）＋ 7 项竖排菜单 ＋ 右上访客计数框 ＋ 右下 `Privacy · Credits`。
 - **键盘**：`↑` `↓` `←` `→` 在菜单间移动（选中态由 `.selbar` 珊瑚滑块跟随），`Enter` 进入；鼠标悬停或 Tab 聚焦也会移动选中。
-- **访客计数**：`Visits.astro` 上的 `data-visits` 会在每次加载时向免费第三方计数器要一次总数，拿到后逐位翻牌补零到 6 位。
-  数据源由 `site.config.ts` 的 `visitsConfig.provider` 决定（`visitorbadge` / `busuanzi` / `snapshot`）；
+- **访客计数**：`Visits.astro` 上的 `data-visits` 在一个浏览器会话里只向免费第三方计数器要一次总数（刷新复用缓存），
+  拿到后逐位翻牌补零到 6 位。数据源由 `site.config.ts` 的 `visitsConfig.provider` 决定（`visitorbadge` / `busuanzi` / `snapshot`）；
   请求失败、超时或访客开启 `Do Not Track` 时，保留 `src/data/visits.json` 里的快照，`.v-stamp` 会写清来源（`live · …` 或 `data as of …`），
   完全没有快照则显示 `—`。
 - **旧深链**：`/?screen=<key>` 会被重定向到对应真路由（只对已知 key 生效）。
@@ -253,7 +253,7 @@ D:\blog
 个人简介页，复用阅读页骨架但没有标签行、没有评论区。左侧是 NO./分类卡与可选目录，右侧是正文，
 底部只有 `Back`。立绘（chibi）与气泡文案在这里常驻。
 
-### 5.3 列表页 `/articles/` `/essays/`
+### 5.3 列表页 `/articles/` `/papers/`
 
 四个标签共用同一份内联数据岛（`<script id="list-data">`），切换不重新请求页面。
 
@@ -273,7 +273,7 @@ D:\blog
 
 | 项 | 规则 |
 | --- | --- |
-| 入口 | 只在 Search 标签；`⌘K` / `Ctrl+K` / `/` 可从任意页面跳过来（列表页切到标签、资源页进入搜索模式、其它页跳到 `/articles/?tab=search`，在 Essays/论文页则跳 `/essays/?tab=search`） |
+| 入口 | 只在 Search 标签；`⌘K` / `Ctrl+K` / `/` 可从任意页面跳过来（列表页切到标签、资源页进入搜索模式、其它页跳到 `/articles/?tab=search`，在论文页则跳 `/papers/?tab=search`） |
 | 语法 | 普通词做连续子串匹配（NFKC + 小写）；多词为 AND；`tag:design` 或 `#design` 限定标签 |
 | 字段 | 文章：标题、分类、日期、标签、正文；论文：再加作者、机构、摘要 |
 | 不进索引 | 代码块、行内代码、公式、HTML 标签、图片语法 |
@@ -314,9 +314,9 @@ D:\blog
 - **允许的内容**：Figure 图、公式（KaTeX）、GFM 表格、普通代码块（暖墨棕底，但**没有**稿件框、编号与复制按钮）。
 - **禁止的内容**：gallery / mermaid / echarts / model / file / audio / video —— 构建期直接丢弃并告警。
 - **Figure 编号**：`figureCaption` 里自己写 `Figure 1. …`，页面不会再加一个编号。
-- **标签**：论文标签同样跳到 `/essays/?q=tag%3A…#search`。
+- **标签**：论文标签同样跳到 `/papers/?q=tag%3A…#search`。
 - **附件**：`pdf:` 字段渲染为双栏之后的下载卡；`extra:` 追加补充段落。
-- **返回**：右上 `Back to list` 固定回 `/essays/`，`Esc` 同效。
+- **返回**：右上 `Back to list` 固定回 `/papers/`，`Esc` 同效。
 
 ### 5.7 资源库 `/resources/`
 
@@ -677,7 +677,7 @@ src/content/posts/<slug>/
 npm run check      # 类型与 schema
 npm run build      # 会打印缩略图/素材/论文围栏告警
 npm run preview    # 人工看一眼
-npm run smoke      # 37 项自动检查
+npm run smoke      # 38 项自动检查
 ```
 
 ---
@@ -889,23 +889,35 @@ giscus 的 DOM 由 GitHub 决定，无法插入自有元素。因此放弃三级
 
 标题页的计数框由 `site.config.ts` 里的 `visitsConfig` 驱动：
 
-| `provider` | 计数框显示什么 |
-| --- | --- |
-| `visitorbadge`（默认） | 实时总数，来自 `api.visitorbadge.io`，每次加载发一次请求 |
-| `busuanzi` | 实时总数，来自 `busuanzi.ibruce.info`（JSONP，取 `site_uv`） |
-| `snapshot` | 只显示 `src/data/visits.json` 里冻结的数字，完全不发请求 |
+| `provider` | 计数框显示什么 | 能按人（IP）去重吗 |
+| --- | --- | --- |
+| `visitorbadge`（默认） | 实时总数，来自 `api.visitorbadge.io` | 不能 —— 每次请求都会 +1 |
+| `busuanzi` | 实时总数，来自 `busuanzi.ibruce.info`（取 `site_uv`） | 能，按 IP 去重、无需注册；但写这份文档时服务返回 502 |
+| `snapshot` | 只显示 `src/data/visits.json` 里冻结的数字，完全不发请求 | 能 —— 用 Umami 统计的独立访客数 |
+
+**不会自己刷数**：hit 类计数器每次请求都会 +1，所以 `bootVisits()` 在一个浏览器会话里只问一次，把数字缓存进
+`sessionStorage`；同一会话内刷新、在页面间跳转都复用这个数字，只有新会话（关掉浏览器再开、换浏览器）才重新计一次。
+
+**想要 IP 去重的独立访客**：要区分不同的人必须有后端，GitHub Pages 上有两条路：
+
+1. **Umami**（免费云端）—— 在 Umami 里装好统计、建分享链接，然后把 `UMAMI_URL` + `UMAMI_WEBSITE_ID`（或
+   `UMAMI_SHARE_ID`）加进仓库 **Secrets**，把 `provider` 改成 `snapshot`；
+   `.github/workflows/refresh-visits.yml` 会**每小时**拉一次总数，只有数字变化时才提交（因此才触发部署）。
+   页面本身依旧不发任何第三方请求。
+2. **busuanzi** —— 把 `provider` 改成 `busuanzi`：它返回按 IP 去重的 `site_uv`，零注册。默认没用它，只因写这份
+   文档时服务返回 502。
 
 `namespace` 是计数桶的名字（默认站点域名），`timeoutMs` 限制实时请求的最长等待。请求失败、超时，或访客开启
 `Do Not Track` 时，组件保留快照并让 `.v-stamp` 显示 `data as of <日期>` 而不是 `live · …`。
 
 随项目发布的这个文件是空的（`{ "total": null, "status": "empty" }`），所以不会再有凭空的 12864 出现。
-如果你更想要构建期总数，把 `provider` 改成 `snapshot`，再让 `npm run fetch-visits` 从 Umami 分享 API 填数
-（接口不可达时它会写入 `{ "total": null, "status": "error" }`）。
+`npm run fetch-visits` 会从 Umami 分享 API 填数（接口不可达时写 `{ "total": null, "status": "error" }`）。
 
 ### 11.3 夜间重建
 
 `.github/workflows/deploy.yml` 每晚 **03:17 UTC** 触发：刷新仓库快照、重新构建并部署，所以仓库数字最多滞后 24 小时。
-访客计数是实时的，不依赖重建 —— 夜间任务只在 `snapshot` 模式下刷新 `src/data/visits.json`。
+访客计数是实时的，不依赖重建；`.github/workflows/refresh-visits.yml` **每小时**跑一次，只有快照数字真的变了才提交
+（因此也只在数字变化时触发重新部署）。
 
 ### 11.4 图片与媒体优化
 
@@ -951,7 +963,7 @@ npm ci
 npm run check         # 0 errors / 0 warnings / 0 hints
 npm run build         # 50 页，无 [content]/[paper]/[model]/[audio] 告警
 npm run preview       # 另开终端
-npm run smoke         # 37 项全过
+npm run smoke         # 38 项全过
 ```
 
 ---
@@ -964,13 +976,13 @@ npm run smoke         # 37 项全过
 | --- | --- |
 | `npm run check` | Astro 模板 + TypeScript 类型 + 内容 schema |
 | `npm run build` | 50 个静态页、构建期守卫告警、产物完整性 |
-| `npm run smoke` | 真实浏览器（本机 Chrome）行为测试，37 项 |
+| `npm run smoke` | 真实浏览器（本机 Chrome）行为测试，38 项 |
 
-### 13.2 smoke 覆盖清单（37 项）
+### 13.2 smoke 覆盖清单（38 项）
 
 | 分组 | 检查 |
 | --- | --- |
-| 路由（17） | `/`、`/profile/`、`/articles/`、`/essays/`、`/posts/quiet-pages/`、`/posts/rich-content-sampler/`、`/papers/mining-attribute-subspaces/`、`/resources/`、`/repository/`、`/guestbook/`、`/setting/`、`/privacy/`、`/zh/articles/`、`/zh/posts/quiet-pages/`、`/zh/papers/mining-attribute-subspaces/`、`/rss.xml`、`/search-index.json` |
+| 路由（18） | `/`、`/profile/`、`/articles/`、`/papers/`、`/zh/papers/`、`/posts/quiet-pages/`、`/posts/rich-content-sampler/`、`/papers/mining-attribute-subspaces/`、`/resources/`、`/repository/`、`/guestbook/`、`/setting/`、`/privacy/`、`/zh/articles/`、`/zh/posts/quiet-pages/`、`/zh/papers/mining-attribute-subspaces/`、`/rss.xml`、`/search-index.json` |
 | 导航与列表 | 标题页方向键、`Previous/Next` 顺序、档案时间轴、列表分页 |
 | 搜索 | 标签查询、`⌘K`／`/` 聚焦、`mark` 高亮、URL 回写、幂等提示 |
 | 富内容 | 7 类围栏渲染、Mermaid 缩放到 100% 以下、富媒体按需加载（关掉自动加载后点击才渲染） |
@@ -1076,7 +1088,7 @@ PS 5.1 按 ANSI 读取 UTF-8 文件导致，文件本身没问题；用 `node` �
 | `src/components/ArticleView.astro` | 文章阅读页与上/下一篇 |
 | `src/components/PaperView.astro` | 论文白纸双栏页 |
 | `src/components/Comments.astro` | giscus / 本地线程 |
-| `scripts/smoke.mjs` | 37 项浏览器冒烟测试 |
+| `scripts/smoke.mjs` | 38 项浏览器冒烟测试 |
 | `scripts/new-post.mjs` | 新建双语文章骨架 |
 | `scripts/fetch-repos.mjs` | 构建期仓库快照 |
 | `scripts/fetch-visits.mjs` | snapshot 模式的访问量（Umami） |

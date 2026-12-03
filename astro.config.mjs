@@ -53,9 +53,15 @@ export default defineConfig({
   site: 'https://airy1236.github.io',
   trailingSlash: 'always',
   build: { format: 'directory' },
+  // The paper list used to live at /essays/; old links and search results land
+  // on the new route through a generated meta-refresh page.
+  redirects: {
+    '/essays': '/papers/',
+    '/zh/essays': '/zh/papers/'
+  },
   integrations: [
     sitemap({
-      filter: (page) => !page.includes('/page/')
+      filter: (page) => !page.includes('/page/') && !/\/essays\/$/.test(page)
     }),
     thumbnailGuard
   ],

@@ -152,6 +152,7 @@ function bootLegacyRedirect(): void {
     'save',
     'articles',
     'essays',
+    'papers',
     'paper',
     'flow',
     'repos',
@@ -169,7 +170,8 @@ function bootLegacyRedirect(): void {
     title: '/',
     save: '/articles/',
     articles: '/articles/',
-    essays: '/essays/',
+    essays: '/papers/',
+    papers: '/papers/',
     flow: '/resources/',
     repos: '/repository/',
     guestbook: '/guestbook/',
@@ -189,7 +191,7 @@ function bootLegacyRedirect(): void {
     dest = n === '0' ? '/profile/' : map[`a${n}`] || '/articles/';
   } else if (screen === 'paper') {
     const n = params.get('paper') || '1';
-    dest = map[`p${n}`] || '/essays/';
+    dest = map[`p${n}`] || '/papers/';
   }
   if (!dest) {
     try {
@@ -203,7 +205,7 @@ function bootLegacyRedirect(): void {
 }
 
 /* ------------------------------------------------------------------ */
-/* List pages (Articles / Essays)                                      */
+/* List pages (Articles / Papers)                                      */
 /* ------------------------------------------------------------------ */
 
 type ListItemJson = {
@@ -604,8 +606,8 @@ function bootSearchHotkeys(): void {
       return;
     }
     const path = window.location.pathname;
-    const essays = path.startsWith('/essays/') || path.startsWith('/papers/') || path.startsWith('/zh/essays/') || path.startsWith('/zh/papers/');
-    window.location.href = essays ? '/essays/?tab=search' : '/articles/?tab=search';
+    const papers = path.startsWith('/papers/') || path.startsWith('/zh/papers/');
+    window.location.href = papers ? '/papers/?tab=search' : '/articles/?tab=search';
   });
 }
 
@@ -1432,6 +1434,28 @@ function countWithBusuanzi(timeoutMs: number): Promise<number> {
   });
 }
 
+const VISIT_SESSION_KEY = 'senren_visits_session_v1';
+
+function readVisitCache(provider: string, namespace: string): number | null {
+  try {
+    const raw = sessionStorage.getItem(VISIT_SESSION_KEY);
+    if (!raw) return null;
+    const cache = JSON.parse(raw) as { provider?: string; namespace?: string; value?: number };
+    if (cache.provider !== provider || cache.namespace !== namespace) return null;
+    return typeof cache.value === 'number' ? cache.value : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeVisitCache(provider: string, namespace: string, value: number): void {
+  try {
+    sessionStorage.setItem(VISIT_SESSION_KEY, JSON.stringify({ provider, namespace, value }));
+  } catch {
+    /* ignore */
+  }
+}
+
 function bootVisits(): void {
   const box = document.querySelector<HTMLElement>('[data-visits]');
   const provider = box?.dataset.visits;
@@ -1446,12 +1470,23 @@ function bootVisits(): void {
     return;
   }
   const namespace = box.dataset.visitsNamespace || window.location.host;
+  const label = provider === 'busuanzi' ? 'busuanzi' : 'visitorbadge.io';
+  // A hit counter increments on every request, so the badge is asked once per
+  // browser session: reloads reuse the number instead of inflating it.
+  const cached = readVisitCache(provider, namespace);
+  if (cached !== null) {
+    paintVisits(box, cached);
+    setStamp(`live · ${label}`);
+    if (stamp) stamp.title = 'Counted once in this browser session; reloads reuse the same figure.';
+    return;
+  }
   const timeoutMs = Number(box.dataset.visitsTimeout) || 6000;
   const request = provider === 'busuanzi' ? countWithBusuanzi(timeoutMs) : countWithVisitorBadge(namespace, timeoutMs);
   void request
     .then((value) => {
       paintVisits(box, value);
-      setStamp(`live · ${provider === 'busuanzi' ? 'busuanzi' : 'visitorbadge.io'}`);
+      writeVisitCache(provider, namespace, value);
+      setStamp(`live · ${label}`);
     })
     .catch(() => setStamp(resting));
 }

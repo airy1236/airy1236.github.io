@@ -1,0 +1,48 @@
+name: Refresh visit snapshot
+
+# Keeps the build-time visitor total close to real time when the site uses the
+# `snapshot` provider (Umami unique visitors). Without Umami credentials the
+# fetch script exits without touching the file, so this workflow is a no-op.
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: visits
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Read the totals from Umami
+        run: node scripts/fetch-visits.mjs
+        env:
+          UMAMI_URL: ${{ secrets.UMAMI_URL }}
+          UMAMI_WEBSITE_ID: ${{ secrets.UMAMI_WEBSITE_ID }}
+          UMAMI_SHARE_ID: ${{ secrets.UMAMI_SHARE_ID }}
+          UMAMI_TOKEN: ${{ secrets.UMAMI_TOKEN }}
+      - name: Commit only when the number moved
+        run: |
+          if ! grep -q '"status": "ready"' src/data/visits.json; then
+            echo "No usable snapshot (missing credentials or API error) — leaving the file as it is."
+            git checkout -- src/data/visits.json
+            exit 0
+          fi
+          if git diff --quiet -- src/data/visits.json; then
+            echo "Snapshot already current."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/data/visits.json
+          git commit -m "chore(visits): refresh the snapshot"
+          git push

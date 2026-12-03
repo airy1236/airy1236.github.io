@@ -33,7 +33,7 @@ const routes = [
   '/',
   '/profile/',
   '/articles/',
-  '/essays/',
+  '/papers/',
   '/posts/quiet-pages/',
   '/posts/rich-content-sampler/',
   '/papers/mining-attribute-subspaces/',
@@ -43,6 +43,7 @@ const routes = [
   '/setting/',
   '/privacy/',
   '/zh/articles/',
+  '/zh/papers/',
   '/zh/posts/quiet-pages/',
   '/zh/papers/mining-attribute-subspaces/',
   '/rss.xml',
@@ -308,7 +309,7 @@ await check('paper figure caption', async () => {
   const caption = await page.locator('.paper figcaption').first().innerText();
   assert(caption.startsWith('Figure 1.'), 'academic figure number missing');
   assert(!caption.startsWith('Figure 1. Figure 1.'), 'figure number duplicated');
-  assert((await page.locator('.paper-tags a.tag-chip').first().getAttribute('href'))?.includes('/essays/?q=tag%3A'), 'paper tag is not a search link');
+  assert((await page.locator('.paper-tags a.tag-chip').first().getAttribute('href'))?.includes('/papers/?q=tag%3A'), 'paper tag is not a search link');
 });
 
 await check('resource search mode', async () => {

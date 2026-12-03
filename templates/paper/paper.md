@@ -6,15 +6,15 @@ abstract: "One-paragraph abstract. It is echoed under the Abstract heading and f
 # ---- optional ----
 updated: 2026-02-01
 venue: "Preprint"
-venueType: "Preprint" # Conference / Journal / Workshop also render fine
+venueType: "Preprint"   # Conference / Journal / Workshop also render fine
 year: 2026
-doi: "10.0000/example" # renders as "DOI ..." in the meta line
-tags: [graphics, rendering] # chips that link to the Essays search view
-keywords: [rendering, sampling] # used by search when `tags` is empty
+doi: "10.0000/example"   # renders as "DOI ..." in the meta line
+tags: [graphics, rendering]   # chips that link to the Papers search view
+keywords: [rendering, sampling]   # used by search when `tags` is empty
 figure: "/assets/gallery/g6.webp"
 figureCaption: "Figure 1. Replace this with the caption the body refers to."
-pdf: "/assets/files/reading-list.pdf" # optional download card under the columns
-extra: # optional paragraphs after the two columns
+pdf: "/assets/files/reading-list.pdf"   # optional download card under the columns
+extra:   # optional paragraphs after the two columns
   - "Acknowledgement or appendix paragraph."
 draft: true
 

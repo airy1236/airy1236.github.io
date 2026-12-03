@@ -5,13 +5,13 @@ import Ribbon from '../../../components/Ribbon.astro';
 import ListView from '../../../components/ListView.astro';
 ---
 <BaseLayout
-  title="Essays"
+  title="Papers"
   lang="zh"
   description="论文与较长的写作，为屏幕而排版。"
-  alternates={{ en: '/essays/', zh: '/zh/essays/' }}
+  alternates={{ en: '/papers/', zh: '/zh/papers/' }}
 >
-  <Stage screen="essays">
-    <Ribbon cn="Essays" en="ESSAYS" />
-    <ListView kind="paper" lang="zh" base="/zh/essays/" />
+  <Stage screen="papers">
+    <Ribbon cn="Papers" en="PAPERS" />
+    <ListView kind="paper" lang="zh" base="/zh/papers/" />
   </Stage>
 </BaseLayout>

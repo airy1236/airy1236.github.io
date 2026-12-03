@@ -39,7 +39,7 @@ const corresponding = entry.data.authors.some(
       zhAvailable={zhAvailable}
       slug={slug}
     />
-    <a class="btn" href={lang === 'zh' ? '/zh/essays/' : '/essays/'} data-esc>Back to list</a>
+    <a class="btn" href={lang === 'zh' ? '/zh/papers/' : '/papers/'} data-esc>Back to list</a>
   </div>
 
   <div class="paper-wrap">
@@ -88,7 +88,7 @@ const corresponding = entry.data.authors.some(
       }
       {corresponding && <div class="meta">* Corresponding author</div>}
       <div class="meta">
-        {entry.data.venue || 'Essay'}
+        {entry.data.venue || 'Paper'}
         {entry.data.venueType ? ` · ${entry.data.venueType}` : ''}
         {' · '}{year}
         {entry.data.doi && <> · DOI {entry.data.doi}</>}
@@ -101,8 +101,8 @@ const corresponding = entry.data.authors.some(
             {tags.map((tag: string) => (
               <a
                 class="tag-chip"
-                href={`${lang === 'zh' ? '/zh/essays/' : '/essays/'}?q=tag%3A${encodeURIComponent(tag)}#search`}
-                aria-label={`search essays tagged ${tag}`}>#{tag}</a>
+                href={`${lang === 'zh' ? '/zh/papers/' : '/papers/'}?q=tag%3A${encodeURIComponent(tag)}#search`}
+                aria-label={`search papers tagged ${tag}`}>#{tag}</a>
             ))}
           </div>
         )
