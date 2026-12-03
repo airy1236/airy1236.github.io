@@ -16,7 +16,7 @@ const label = liveVisits
   ? 'Visitor count for this site, counted live'
   : status === 'ready'
     ? `Total visits, snapshot as of ${visits.date}`
-    : 'Total visits, snapshot unavailable';
+    : 'Total visits, waiting for the first snapshot';
 ---
 <div
   class="visits"
