@@ -889,31 +889,35 @@ giscus 的 DOM 由 GitHub 决定，无法插入自有元素。因此放弃三级
 
 标题页的计数框由 `site.config.ts` 里的 `visitsConfig` 驱动：
 
-| `provider` | 计数框显示什么 | 能按人（IP）去重吗 |
+| `provider` | 计数框显示什么 | 需要 key 吗 |
 | --- | --- | --- |
-| `snapshot`（默认） | `src/data/visits.json` 里冻结的数字 —— Umami 的**独立访客**；完全不发请求 | 能 |
-| `visitorbadge` | 实时总数，来自 `api.visitorbadge.io` | 不能 —— 每次请求都会 +1 |
-| `busuanzi` | 实时总数，来自 `busuanzi.ibruce.info`（取 `site_uv`） | 能，按 IP 去重、无需注册；但写这份文档时服务返回 502 |
+| `visitorbadge`（默认） | 实时总数，来自 `api.visitorbadge.io`，一个浏览器会话只请求一次 | 不需要 |
+| `snapshot` | `src/data/visits.json` 里冻结的数字（由 Umami 的独立访客生成） | 需要，CI 里的 Umami API key |
+| `busuanzi` | 实时总数，来自 `busuanzi.ibruce.info`（`site_uv`，按 IP 去重） | 不需要 —— 但每次测它都是 502 |
 
-**两半怎么配合**
+**为什么默认用徽章计数器**：它是这里唯一「不用注册、不要 key、不靠构建」就能给出数字的来源，首次进站就有数。
+它统计的是**点击数**而不是人数，所以 `bootVisits()` 一个会话只问一次，把数字缓存进 `sessionStorage`——刷新和站内
+跳转复用同一个数字，不会越刷越大。`namespace` 是计数桶名，`timeoutMs` 限制等待，浏览器发 `Do Not Track` 时直接
+不发请求。
 
-1. **记录**：`BaseLayout.astro` 在每个页面挂 Umami 统计脚本（`<script defer src="https://cloud.umami.is/script.js"
-   data-website-id="…" data-do-not-track="true">`）。ID 放在 `site.config.ts` 的 `umami.websiteId`，设成 `''`
-   就不再挂任何统计脚本；浏览器发 Do Not Track 时脚本自动不工作。
-2. **读取**：统计脚本只能写。标题页上的总数由 `scripts/fetch-visits.mjs` 在构建期通过 Cloud API 读取，
-   API Key 永远不进浏览器。
+**Umami 同时运行，给作者自己看**
 
-**开启访客统计（Umami Cloud 免费版）**
+`BaseLayout.astro` 还会挂 Umami 统计脚本（`<script defer src="https://cloud.umami.is/script.js" data-website-id="…"
+data-do-not-track="true">`），后台能看到真实的独立访客、来源和热门页面。它跟角标里的数字互相独立：把
+`umami.websiteId` 设成 `''` 就不再挂脚本；它本身也不会自动改变页面上的数字。
 
-1. 在 <https://cloud.umami.is> → **Settings → API keys** 建一个 API key（只显示一次）。
-2. 在仓库 **Secrets** 里加 `UMAMI_WEBSITE_ID` = `4e507d2f-…`（和统计脚本里的 ID 一致）与 `UMAMI_API_KEY` = 刚建的 key。
-   `UMAMI_URL` 默认 `https://api.umami.is`；设 `UMAMI_METRIC=pageviews` 则显示 PV 而不是 UV。
-3. 打开 **Actions → Refresh visit snapshot → Run workflow**。它会写入 `src/data/visits.json`，这次提交会触发部署；
-   之后每小时的定时任务自动保持最新。
+**想让角标显示 Umami 的独立访客**
 
-**实时方案不会自己刷数**：hit 类计数器每次请求都会 +1，所以 `bootVisits()` 在一个浏览器会话里只问一次，把数字
-缓存进 `sessionStorage`；同一会话内刷新、页面间跳转都复用这个数字，只有新会话才重新计一次。
-用 `snapshot` 时页面根本不发请求，也就无从刷数。
+统计脚本只能写，读总数必须走 Cloud API。`scripts/fetch-visits.mjs` 在构建期完成这件事
+（优先 `x-umami-api-key`，401 时回退 `Authorization: Bearer`），key 永远不进浏览器：
+
+1. <https://cloud.umami.is> → **Settings → API keys** 建一个 key（只显示一次）。
+2. 仓库 **Secrets** 加 `UMAMI_WEBSITE_ID`、`UMAMI_API_KEY`（可选 `UMAMI_URL`、`UMAMI_METRIC=pageviews`）。
+3. 把 `visitsConfig.provider` 改成 `'snapshot'`，跑一次 **Actions → Refresh visit snapshot → Run workflow**，
+   之后每小时的定时任务自动保持最新（数字没变就不提交）。
+
+如果这个 key 被拒（Umami 返回 `401 Invalid API key`），脚本会写 error 状态，角标保持 `—` 而不是编一个数字 ——
+这种情况下就用上面的徽章计数器兜底。
 
 `namespace` 是实时计数桶的名字（默认站点域名），`timeoutMs` 限制实时请求的最长等待。请求失败、超时，或访客开启
 `Do Not Track` 时，组件保留快照并让 `.v-stamp` 显示 `data as of <日期>` 而不是 `live · …`。

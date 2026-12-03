@@ -912,36 +912,36 @@ previous snapshot** and warns, so the build never breaks. The repository ships w
 
 The counter on the title screen is driven by `visitsConfig` in `site.config.ts`:
 
-| `provider` | What the box shows | Distinct people? |
+| `provider` | What the box shows | Needs a key? |
 | --- | --- | --- |
-| `snapshot` (default) | The number frozen in `src/data/visits.json` — Umami's **unique visitors**; no request at all | Yes |
-| `visitorbadge` | Live hit total from `api.visitorbadge.io` | No — every request increments it |
-| `busuanzi` | Live total from `busuanzi.ibruce.info` (`site_uv`) | Yes, by IP, no sign-up — but the service answered 502 when this was written |
+| `visitorbadge` (default) | Live hit total from `api.visitorbadge.io` — one request per browser session | No |
+| `snapshot` | The number frozen in `src/data/visits.json` (built from Umami's unique visitors) | Yes, an Umami API key in CI |
+| `busuanzi` | Live total from `busuanzi.ibruce.info` (`site_uv`, de-duplicated by IP) | No — but the service was down (502) whenever it was tested |
 
-**How the two halves fit**
+**Why the default is the badged counter**: it is the only free source here that needs no account, no key and no
+build step — it answers on the first page load. It counts *hits*, not people, so `bootVisits()` asks it once per browser
+session and caches the figure in `sessionStorage`: reloads and page-to-page navigation reuse it instead of inflating it.
+`namespace` names the counter bucket, `timeoutMs` caps the request, and `Do Not Track` skips it entirely.
 
-1. **Recording** — `BaseLayout.astro` ships the Umami tracker (`<script defer src="https://cloud.umami.is/script.js"
-   data-website-id="…" data-do-not-track="true">`) on every page. The ID lives in `umami.websiteId` in
-   `site.config.ts`; set it to `''` to ship a build with no analytics at all. Do Not Track disables it.
-2. **Reading** — the tracker can only write. The title-screen total is read at build time by
-   `scripts/fetch-visits.mjs` through the Cloud API, so no key ever reaches the browser.
+**Umami runs alongside, for the author**
 
-**Turning the total on (Umami Cloud, free tier)**
+`BaseLayout.astro` also ships the Umami tracker (`<script defer src="https://cloud.umami.is/script.js"
+data-website-id="…" data-do-not-track="true">`) on every page, so the dashboard shows real unique visitors, referrers and
+top pages. It is independent of the box in the corner: set `umami.websiteId` to `''` to drop the tracker, and it never
+feeds the displayed number by itself.
 
-1. In <https://cloud.umami.is> → **Settings → API keys**, create a key (it is shown once).
-2. Add repository **secrets** `UMAMI_WEBSITE_ID` = `4e507d2f-…` (the same ID as in the tracker) and
-   `UMAMI_API_KEY` = the key. `UMAMI_URL` defaults to `https://api.umami.is`; `UMAMI_METRIC=pageviews` switches the
-   number from unique visitors to raw hits.
-3. Run **Actions → Refresh visit snapshot → Run workflow**. It writes `src/data/visits.json` and the commit deploys.
-   After that the hourly schedule keeps the number current.
+**Showing Umami's unique visitors instead**
 
-**No self-inflation on the live providers**: a hit counter increments on *every* request, so `bootVisits()` asks the
-provider once per browser session and caches the figure in `sessionStorage`; reloads and page-to-page navigation reuse
-it. Only a new session asks again. With `snapshot` there is nothing to inflate — the page never talks to a counter.
+The tracker can only write; reading a total needs the Cloud API. `scripts/fetch-visits.mjs` does that at build time
+(`x-umami-api-key`, falling back to `Authorization: Bearer`), so no key ever reaches the browser:
 
-`namespace` names the live counter bucket (defaults to the site host) and `timeoutMs` caps the live request. When it
-fails, times out, or the visitor sends `Do Not Track`, the component keeps the snapshot and `.v-stamp` says `data as of
-<date>` instead of `live · …`.
+1. <https://cloud.umami.is> → **Settings → API keys** → create a key (shown once).
+2. Repository **secrets**: `UMAMI_WEBSITE_ID`, `UMAMI_API_KEY` (optionally `UMAMI_URL`, `UMAMI_METRIC=pageviews`).
+3. Set `visitsConfig.provider` to `'snapshot'` and run **Actions → Refresh visit snapshot → Run workflow**; the hourly
+   schedule keeps it current afterwards, committing only when the number moved.
+
+If that key is rejected (Umami answers `401 Invalid API key`), the fetch writes an error state and the counter keeps
+showing `—` rather than a made-up number — the badge provider above is the no-key fallback.
 
 The shipped file starts empty (`{ "total": null, "status": "empty" }`), so the box shows `—` and `waiting for first
 sync` until the first successful fetch; `npm run fetch-visits` writes `status: "error"` when the API is unreachable.

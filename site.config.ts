@@ -76,11 +76,12 @@ export const umami: { websiteId: string; src: string } = {
 /**
  * Visitor counter on the title screen.
  *
- * `snapshot` prints the number frozen in src/data/visits.json at build time —
- * the default: it holds Umami's unique-visitor total, refreshed hourly by
- * .github/workflows/refresh-visits.yml, so the page makes no third-party request.
- * `visitorbadge` and `busuanzi` ask a free hit counter live from the browser and
- * keep the build-time snapshot when that request fails.
+ * `visitorbadge` (default) asks a free public hit counter straight from the
+ * browser — no account, no key — and caches the figure for the whole browser
+ * session so reloads do not inflate it. `snapshot` prints the number frozen in
+ * src/data/visits.json at build time, which is how a real unique-visitor total
+ * (Umami) reaches the page once CI holds credentials; `busuanzi` is a live
+ * IP-unique alternative whose service is currently down.
  */
 export const visitsConfig: {
   provider: VisitProvider;
@@ -89,7 +90,7 @@ export const visitsConfig: {
   /** Give up on the live request after this many milliseconds. */
   timeoutMs: number;
 } = {
-  provider: 'snapshot',
+  provider: 'visitorbadge',
   namespace: 'airy1236.github.io',
   timeoutMs: 6000
 };

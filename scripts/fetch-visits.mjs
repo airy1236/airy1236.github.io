@@ -31,7 +31,6 @@ if (!websiteId && !shareId) {
 
 try {
   let url;
-  const headers = {};
   const statsUrl = `${base}/v1/websites/${websiteId}/stats?startAt=0&endAt=${Date.now()}`;
   // Umami accepts the key both as `x-umami-api-key` (Cloud docs) and as a
   // bearer token; try the documented one first and fall back on 401.

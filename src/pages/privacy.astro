@@ -50,13 +50,16 @@ import Chibi from '../components/Chibi.astro';
             <li><b>api.github.com</b> — called by the nightly GitHub Actions build for the Repository snapshot
               and other build-time data. The guestbook count reads giscus metadata in the browser instead, so no
               extra GitHub API request is made by your visit.</li>
-            <li><b>cloud.umami.is</b> — the visit counter is fed by Umami Cloud, a cookieless analytics service. A
-              request records the page path, the referrer, the browser and a salted hash of your IP address — never
-              the raw IP, never a cookie, never anything that identifies you across sites. Repeat visits are counted
-              once per visitor. If your browser sends <code>Do Not Track</code> the tracker does not run at all, and
-              the number on the title screen is a build-time total, so nothing about you ends up in that page.</li>
-            <li><b>No ads, no CDN fonts, no tracking pixels.</b> Apart from Umami and the comment thread above, a page
-              load contacts no third party.</li>
+            <li><b>api.visitorbadge.io</b> — the number in the corner of the title screen comes from this free public
+              hit counter. It is asked once per browser session (reloads reuse the same figure, so reloading does not
+              inflate it); the request carries your IP address and User-Agent as any web request does, sets no cookie
+              and sends no referring URL. Do Not Track keeps the request from being made at all.</li>
+            <li><b>cloud.umami.is</b> — cookieless analytics for the author's own dashboard: page path, referrer,
+              browser and a salted hash of your IP address (never the raw IP, never a cookie, nothing that follows you
+              between sites). It feeds no number on this site, and it does not run at all when your browser sends
+              <code>Do Not Track</code>.</li>
+            <li><b>No ads, no CDN fonts, no tracking pixels.</b> Apart from the two services above and the comment
+              thread, a page load contacts no third party.</li>
           </ul>
 
           <h3 id="local-data">Local data</h3>
