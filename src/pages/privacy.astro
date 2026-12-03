@@ -34,10 +34,9 @@ import Chibi from '../components/Chibi.astro';
 
           <h3 id="privacy">Privacy</h3>
           <p>
-            This is a personal, non-commercial study site. It has no account system of its own, no advertising and
-            no analytics script. The pages are static files, so nothing about your reading is stored on a server.
-            Two things are the exception, both described below: a plain hit counter on the title screen, and the
-            GitHub-backed comment thread.
+            This is a personal, non-commercial study site. It has no account system of its own and no advertising.
+            The pages are static files; the only things recorded are a privacy-friendly visit count and, if you
+            choose to write one, a comment thread hosted by GitHub. Both are described below.
           </p>
 
           <h3 id="third-parties">Third parties</h3>
@@ -51,12 +50,12 @@ import Chibi from '../components/Chibi.astro';
             <li><b>api.github.com</b> — called by the nightly GitHub Actions build for the Repository snapshot
               and other build-time data. The guestbook count reads giscus metadata in the browser instead, so no
               extra GitHub API request is made by your visit.</li>
-            <li><b>api.visitorbadge.io</b> — the counter on the title screen asks this free public service for a hit
-              total once per page load. The request carries your IP address and browser User-Agent, exactly like
-              any other web request, but no referring URL, no cookie from this site, and no identifier of your
-              own. If your browser sends <code>Do Not Track</code> the request is skipped and the box stays
-              blank.</li>
-            <li><b>No analytics, no CDN fonts, no tracking pixels.</b> Apart from the counter request above, a page
+            <li><b>cloud.umami.is</b> — the visit counter is fed by Umami Cloud, a cookieless analytics service. A
+              request records the page path, the referrer, the browser and a salted hash of your IP address — never
+              the raw IP, never a cookie, never anything that identifies you across sites. Repeat visits are counted
+              once per visitor. If your browser sends <code>Do Not Track</code> the tracker does not run at all, and
+              the number on the title screen is a build-time total, so nothing about you ends up in that page.</li>
+            <li><b>No ads, no CDN fonts, no tracking pixels.</b> Apart from Umami and the comment thread above, a page
               load contacts no third party.</li>
           </ul>
 

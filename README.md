@@ -51,7 +51,7 @@ Everything is Markdown; the site is fully static with **no client framework, no 
 ### 1.2 What it deliberately does not do
 
 - **No mobile layout** — the 16:9 stage scales, so text gets small in a small window (design decision D01/D13).
-- **No browser-side analytics** — repository lists stay build-time snapshots and the page never calls `api.github.com`; the one outbound request a page may make is the visit counter badge (see §5.1, switchable in `site.config.ts`).
+- **One cookieless tracker, nothing else** — the only request a page makes on its own is the Umami tracker (`umami.websiteId` in `site.config.ts`, skipped entirely on Do Not Track); repository lists stay build-time snapshots and the page never calls `api.github.com`.
 - **No client framework** — no React or Vue; `app.ts` (navigation, search, settings, comments) and `rich.ts` (rich content) do the work.
 - **No admin** — no CMS, login or database; writing means editing Markdown and pushing.
 
@@ -821,7 +821,7 @@ When you change the site identity, usually update three places: `site.config.ts`
 | `PUBLIC_GISCUS_CATEGORY_ID` | category ID |
 
 CI uses additional build-time variables: `GITHUB_TOKEN`, `GITHUB_USER`, and — only for the `snapshot` visit provider —
-`UMAMI_URL`, `UMAMI_WEBSITE_ID`, `UMAMI_SHARE_ID`, `UMAMI_TOKEN`.
+`UMAMI_WEBSITE_ID` + `UMAMI_API_KEY` (Cloud), or `UMAMI_SHARE_ID` / `UMAMI_TOKEN` (self-hosted), optionally with `UMAMI_URL`.
 
 ### 9.3 `astro.config.mjs`
 
@@ -918,14 +918,22 @@ The counter on the title screen is driven by `visitsConfig` in `site.config.ts`:
 | `visitorbadge` | Live hit total from `api.visitorbadge.io` | No — every request increments it |
 | `busuanzi` | Live total from `busuanzi.ibruce.info` (`site_uv`) | Yes, by IP, no sign-up — but the service answered 502 when this was written |
 
-**Turning the total on (Umami, free tier)**
+**How the two halves fit**
 
-1. Create a site in <https://cloud.umami.is> for `https://airy1236.github.io` and copy its website ID — or create a
-   public **share link** and copy that ID instead.
-2. Add repository **secrets** `UMAMI_URL` (e.g. `https://api.umami.is`) plus `UMAMI_WEBSITE_ID` *or* `UMAMI_SHARE_ID`;
-   add `UMAMI_TOKEN` only if your instance requires authentication.
-3. Run **Actions → Refresh visit snapshot → Run workflow**. It writes `src/data/visits.json`, and the commit triggers a
-   deploy. After that the hourly schedule keeps it current. `UMAMI_METRIC=pageviews` shows raw hits instead of visitors.
+1. **Recording** — `BaseLayout.astro` ships the Umami tracker (`<script defer src="https://cloud.umami.is/script.js"
+   data-website-id="…" data-do-not-track="true">`) on every page. The ID lives in `umami.websiteId` in
+   `site.config.ts`; set it to `''` to ship a build with no analytics at all. Do Not Track disables it.
+2. **Reading** — the tracker can only write. The title-screen total is read at build time by
+   `scripts/fetch-visits.mjs` through the Cloud API, so no key ever reaches the browser.
+
+**Turning the total on (Umami Cloud, free tier)**
+
+1. In <https://cloud.umami.is> → **Settings → API keys**, create a key (it is shown once).
+2. Add repository **secrets** `UMAMI_WEBSITE_ID` = `4e507d2f-…` (the same ID as in the tracker) and
+   `UMAMI_API_KEY` = the key. `UMAMI_URL` defaults to `https://api.umami.is`; `UMAMI_METRIC=pageviews` switches the
+   number from unique visitors to raw hits.
+3. Run **Actions → Refresh visit snapshot → Run workflow**. It writes `src/data/visits.json` and the commit deploys.
+   After that the hourly schedule keeps the number current.
 
 **No self-inflation on the live providers**: a hit counter increments on *every* request, so `bootVisits()` asks the
 provider once per browser session and caches the figure in `sessionStorage`; reloads and page-to-page navigation reuse

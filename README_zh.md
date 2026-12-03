@@ -51,7 +51,7 @@
 ### 1.2 它特意不做什么
 
 - **不做移动端布局**：16:9 舞台等比缩放，小窗口文字会变小（设计决策 D01/D13）。
-- **不把浏览行为回传**：仓库列表仍是构建期快照，页面本身不碰 `api.github.com`；唯一的外发请求是标题页的访客计数徽章（见 §5.1，可在 `site.config.ts` 切换或关掉）。
+- **只有一个无 cookie 统计脚本**：页面自发的外发请求只有 Umami 统计（`site.config.ts` 的 `umami.websiteId`，浏览器发 Do Not Track 时完全不加载）；仓库列表仍是构建期快照，页面不碰 `api.github.com`。
 - **不引入客户端框架**：没有 React/Vue，交互由 `app.ts`（导航／搜索／设置／评论）和 `rich.ts`（富内容）承担。
 - **不做后台**：没有 CMS、登录或数据库；写作＝改 Markdown ＋ `git push`。
 
@@ -800,7 +800,7 @@ export const siteConfig = {
 | `PUBLIC_GISCUS_CATEGORY` | 讨论区分类名（默认 `Announcements`） |
 | `PUBLIC_GISCUS_CATEGORY_ID` | 分类 ID |
 
-CI 侧另有构建期变量：`GITHUB_TOKEN`、`GITHUB_USER`，以及**仅在 `snapshot` 计数模式下**需要的 `UMAMI_URL`、`UMAMI_WEBSITE_ID`、`UMAMI_SHARE_ID`、`UMAMI_TOKEN`。
+CI 侧另有构建期变量：`GITHUB_TOKEN`、`GITHUB_USER`，以及读取访客总数需要的 `UMAMI_WEBSITE_ID` + `UMAMI_API_KEY`（Cloud），或自建实例的 `UMAMI_SHARE_ID` / `UMAMI_TOKEN`，可选 `UMAMI_URL`。
 
 ### 9.3 `astro.config.mjs`
 
@@ -895,14 +895,21 @@ giscus 的 DOM 由 GitHub 决定，无法插入自有元素。因此放弃三级
 | `visitorbadge` | 实时总数，来自 `api.visitorbadge.io` | 不能 —— 每次请求都会 +1 |
 | `busuanzi` | 实时总数，来自 `busuanzi.ibruce.info`（取 `site_uv`） | 能，按 IP 去重、无需注册；但写这份文档时服务返回 502 |
 
-**开启访客统计（Umami 免费版）**
+**两半怎么配合**
 
-1. 在 <https://cloud.umami.is> 里为 `https://airy1236.github.io` 建一个站点，复制 website ID；或者建一个公开
-   **share link**，复制它的 ID。
-2. 在仓库 **Secrets** 里加 `UMAMI_URL`（如 `https://api.umami.is`），再加 `UMAMI_WEBSITE_ID` **或** `UMAMI_SHARE_ID`；
-   只有自建实例需要认证时才加 `UMAMI_TOKEN`。
+1. **记录**：`BaseLayout.astro` 在每个页面挂 Umami 统计脚本（`<script defer src="https://cloud.umami.is/script.js"
+   data-website-id="…" data-do-not-track="true">`）。ID 放在 `site.config.ts` 的 `umami.websiteId`，设成 `''`
+   就不再挂任何统计脚本；浏览器发 Do Not Track 时脚本自动不工作。
+2. **读取**：统计脚本只能写。标题页上的总数由 `scripts/fetch-visits.mjs` 在构建期通过 Cloud API 读取，
+   API Key 永远不进浏览器。
+
+**开启访客统计（Umami Cloud 免费版）**
+
+1. 在 <https://cloud.umami.is> → **Settings → API keys** 建一个 API key（只显示一次）。
+2. 在仓库 **Secrets** 里加 `UMAMI_WEBSITE_ID` = `4e507d2f-…`（和统计脚本里的 ID 一致）与 `UMAMI_API_KEY` = 刚建的 key。
+   `UMAMI_URL` 默认 `https://api.umami.is`；设 `UMAMI_METRIC=pageviews` 则显示 PV 而不是 UV。
 3. 打开 **Actions → Refresh visit snapshot → Run workflow**。它会写入 `src/data/visits.json`，这次提交会触发部署；
-   之后每小时的定时任务自动保持最新。设 `UMAMI_METRIC=pageviews` 可以改成显示 PV 而不是 UV。
+   之后每小时的定时任务自动保持最新。
 
 **实时方案不会自己刷数**：hit 类计数器每次请求都会 +1，所以 `bootVisits()` 在一个浏览器会话里只问一次，把数字
 缓存进 `sessionStorage`；同一会话内刷新、页面间跳转都复用这个数字，只有新会话才重新计一次。

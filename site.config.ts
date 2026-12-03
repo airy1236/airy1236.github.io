@@ -63,6 +63,17 @@ export const giscusOptions: {
 export type VisitProvider = 'snapshot' | 'visitorbadge' | 'busuanzi';
 
 /**
+ * Umami analytics. The website ID is public — it ships in the page source
+ * either way — and the tracker only *records* visits; reading the total needs
+ * an API key, which lives in CI secrets and never reaches the browser.
+ * Set `websiteId` to '' to ship a build without any analytics script.
+ */
+export const umami: { websiteId: string; src: string } = {
+  websiteId: '4e507d2f-ac91-41ed-8c98-ce8f0b9b0f93',
+  src: 'https://cloud.umami.is/script.js'
+};
+
+/**
  * Visitor counter on the title screen.
  *
  * `snapshot` prints the number frozen in src/data/visits.json at build time —

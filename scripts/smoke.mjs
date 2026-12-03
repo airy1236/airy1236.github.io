@@ -117,6 +117,23 @@ await check('giscus thread is wired with the site repository', async () => {
   assert(zh.includes('data-lang="zh-CN"'), 'zh page should request zh-CN');
 });
 
+await check('umami tracker is installed once per page', async () => {
+  await page.goto(base + '/', { waitUntil: 'networkidle' });
+  const tags = await page.evaluate(() =>
+    [...document.querySelectorAll('script[src*="umami"]')].map((s) => ({
+      src: s.getAttribute('src'),
+      id: s.getAttribute('data-website-id'),
+      dnt: s.getAttribute('data-do-not-track')
+    }))
+  );
+  assert(tags.length === 1, `expected exactly one umami script, found ${tags.length}`);
+  assert(/^https:\/\/cloud\.umami\.is\/script\.js$/.test(tags[0].src || ''), `unexpected src ${tags[0].src}`);
+  assert(/^[0-9a-f-]{36}$/i.test(tags[0].id || ''), `website id looks wrong: ${tags[0].id}`);
+  assert(tags[0].dnt === 'true', 'tracker should honour Do Not Track');
+  const zhTags = await (await fetch(base + '/zh/articles/')).text();
+  assert((zhTags.match(/data-website-id=/g) || []).length === 1, 'zh page should also carry exactly one tracker');
+});
+
 await check('search by tag', async () => {
   await page.goto(base + '/articles/?q=tag%3Aminimalism', { waitUntil: 'networkidle' });
   await page.waitForTimeout(600);

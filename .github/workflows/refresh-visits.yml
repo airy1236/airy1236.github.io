@@ -28,6 +28,7 @@ jobs:
         env:
           UMAMI_URL: ${{ secrets.UMAMI_URL }}
           UMAMI_WEBSITE_ID: ${{ secrets.UMAMI_WEBSITE_ID }}
+          UMAMI_API_KEY: ${{ secrets.UMAMI_API_KEY }}
           UMAMI_SHARE_ID: ${{ secrets.UMAMI_SHARE_ID }}
           UMAMI_TOKEN: ${{ secrets.UMAMI_TOKEN }}
       - name: Commit only when the number moved
