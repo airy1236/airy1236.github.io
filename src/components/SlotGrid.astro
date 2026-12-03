@@ -1,0 +1,42 @@
+---
+import type { ListItem } from '../lib/content';
+import { pad2 } from '../lib/format';
+
+interface Props {
+  items: (ListItem | null)[];
+  start?: number;
+  total?: number;
+}
+
+const { items, start = 0, total = 12 } = Astro.props;
+const cells: (ListItem | null)[] = Array.from({ length: total }, (_, i) => items[i] ?? null);
+---
+<div class="slot-grid">
+  {
+    cells.map((item, i) => {
+      const no = pad2(start + i + 1);
+      if (!item) {
+        return (
+          <div class="slot empty" aria-hidden="true">
+            <div class="thumb">
+              <span class="no">NO. {no}</span>
+            </div>
+            <div class="info">NO DATA</div>
+          </div>
+        );
+      }
+      return (
+        <a class="slot" href={item.href} title={item.title}>
+          <div class="thumb" style={item.thumb ? `background-image:url('${item.thumb}')` : undefined}>
+            <span class="no">NO. {no}</span>
+          </div>
+          <div class="info">
+            <b>{item.title}</b>
+            <span class="tags">{item.tags.slice(0, 4).map((t) => `#${t}`).join(' ')}</span>
+            <small>{item.meta}</small>
+          </div>
+        </a>
+      );
+    })
+  }
+</div>

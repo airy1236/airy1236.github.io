@@ -1,0 +1,34 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Stage from '../components/Stage.astro';
+import Ribbon from '../components/Ribbon.astro';
+import Comments from '../components/Comments.astro';
+---
+<BaseLayout title="Guestbook" description="Leave a note for future visitors.">
+  <Stage screen="guestbook" label="Guestbook">
+    <Ribbon cn="Guestbook" en="LEAVE A NOTE" />
+    <div class="sys">
+      <aside class="side">
+        <div class="gb-side">
+          <b>❀ A note for visitors</b>
+          <p>
+            Say hello, leave a thought, or just sign your name. Tap Reply on any note to keep a little thread
+            going. Messages stay in this browser until the giscus thread is connected.
+          </p>
+        </div>
+        <div class="gb-stat"><span id="gbStat">0</span><small>notes so far</small></div>
+      </aside>
+
+      <div class="main" id="main">
+        <div class="main-head">
+          <h3>Visitor messages</h3>
+          <span class="hint">be kind · Esc to go back</span>
+        </div>
+        <Comments pageId="/guestbook/" kind="guestbook" />
+        <div class="foot">
+          <a class="btn" href="/" data-esc>Back</a>
+        </div>
+      </div>
+    </div>
+  </Stage>
+</BaseLayout>

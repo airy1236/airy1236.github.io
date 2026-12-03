@@ -1,0 +1,20 @@
+[
+  { "name": "MDN Web Docs", "url": "https://developer.mozilla.org/", "cat": "dev", "tag": "Reference", "glyph": "◈", "desc": "The definitive reference for HTML, CSS and the web platform." },
+  { "name": "GitHub", "url": "https://github.com/", "cat": "dev", "tag": "Code", "glyph": "⌘", "desc": "Where the code lives, and where ideas get versioned." },
+  { "name": "CodePen", "url": "https://codepen.io/", "cat": "dev", "tag": "Playground", "glyph": "✦", "desc": "A small place to try an idea before it becomes a project." },
+  { "name": "Figma", "url": "https://www.figma.com/", "cat": "design", "tag": "Interface", "glyph": "✿", "desc": "A shared canvas for interfaces, prototypes and design systems." },
+  { "name": "Unsplash", "url": "https://unsplash.com/", "cat": "design", "tag": "Photography", "glyph": "❁", "desc": "Quiet, generous photography for placeholders and moodboards." },
+  { "name": "Google Fonts", "url": "https://fonts.google.com/", "cat": "type", "tag": "Typefaces", "glyph": "A", "desc": "A library of open typefaces, ready to serve on the web." },
+  { "name": "Type Scale", "url": "https://typescale.com/", "cat": "type", "tag": "Scale", "glyph": "◇", "desc": "A quick way to find a harmonious rhythm for headings and body text." },
+  { "name": "A List Apart", "url": "https://alistapart.com/", "cat": "reading", "tag": "Articles", "glyph": "▣", "desc": "Long-form writing about standards, craft and the people behind the web." },
+  { "name": "Smashing Magazine", "url": "https://www.smashingmagazine.com/", "cat": "reading", "tag": "Articles", "glyph": "◆", "desc": "Practical essays on design, front-end and accessibility." },
+  { "name": "Coolors", "url": "https://coolors.co/", "cat": "tools", "tag": "Palette", "glyph": "✧", "desc": "A fast palette generator for when the colors are not cooperating." },
+  { "name": "Can I Use", "url": "https://caniuse.com/", "cat": "tools", "tag": "Compatibility", "glyph": "◉", "desc": "Browser support tables, checked before shipping anything new." },
+  { "name": "Dribbble", "url": "https://dribbble.com/", "cat": "inspiration", "tag": "Gallery", "glyph": "❀", "desc": "A gallery of small visual ideas worth keeping in a corner of the mind." },
+  { "name": "Astro", "url": "https://astro.build/", "cat": "dev", "tag": "Framework", "glyph": "▲", "desc": "The static site framework this shelf is built with — islands, content collections, zero runtime by default." },
+  { "name": "Shiki", "url": "https://shiki.style/", "cat": "dev", "tag": "Highlighting", "glyph": "▤", "desc": "Build-time syntax highlighting that keeps code blocks fast and honest." },
+  { "name": "Fonts in Use", "url": "https://fontsinuse.com/", "cat": "type", "tag": "Archive", "glyph": "Aa", "desc": "An independent archive of typography in real designs." },
+  { "name": "The Marginalian", "url": "https://www.themarginalian.org/", "cat": "reading", "tag": "Essays", "glyph": "❧", "desc": "Long, generous essays on art, science and the search for meaning." },
+  { "name": "Are.na", "url": "https://www.are.na/", "cat": "inspiration", "tag": "Collections", "glyph": "◎", "desc": "A quiet place to collect references and let them connect later." },
+  { "name": "Excalidraw", "url": "https://excalidraw.com/", "cat": "tools", "tag": "Diagrams", "glyph": "✎", "desc": "Hand-drawn diagrams for sketching a system before it hardens." }
+]

@@ -1,0 +1,145 @@
+---
+import { getPostItems, getPaperItems, groupByArchive } from '../lib/content';
+import type { Lang } from '../lib/format';
+import SlotGrid from './SlotGrid.astro';
+import Pager from './Pager.astro';
+
+interface Props {
+  kind: 'article' | 'paper';
+  lang: Lang;
+  page?: number;
+  base: string;
+}
+
+const { kind, lang, page = 1, base } = Astro.props;
+const perPage = 12;
+const items = kind === 'article' ? await getPostItems(lang) : await getPaperItems(lang);
+const totalPages = Math.max(1, Math.ceil(items.length / perPage));
+const current = Math.min(Math.max(1, page), totalPages);
+const slice = items.slice((current - 1) * perPage, current * perPage);
+const recent = items.slice(0, 6);
+const archive = groupByArchive(items);
+
+const unit = kind === 'article' ? 'article' : 'paper';
+const unitPlural = `${unit}s`;
+const label = kind === 'article' ? 'Articles' : 'Essays';
+const searchPlaceholder =
+  kind === 'article' ? 'Search title, tag:design, #color…' : 'Search title, author, tag:3D…';
+
+const hrefFor = (n: number) => (n === 1 ? base : `${base}page/${n}/`);
+const listData = JSON.stringify(items).replace(/</g, '\\u003c');
+---
+<div
+  class="sys"
+  data-list
+  data-kind={kind}
+  data-lang={lang}
+  data-base={base}
+  data-slot="list-screen"
+>
+  <aside class="side" id="listTabs" aria-label={`${label} views`}>
+    <a class="tab on" href={base} data-tab="all">All</a>
+    <a class="tab" href={`${base}?tab=recent`} data-tab="recent">Recent</a>
+    <a class="tab" href={`${base}?tab=archive`} data-tab="archive">Archive</a>
+    <a class="tab" href={`${base}?tab=search`} data-tab="search">Search</a>
+  </aside>
+
+  <div class="main">
+    <div class="main-head">
+      <h3 id="listHead">All {unitPlural}</h3>
+      <span class="hint"><b id="listCount">{items.length} {items.length === 1 ? unit : unitPlural}</b> · click to read · Esc to go back</span>
+    </div>
+
+    <div class="list-view" data-panel="all">
+      <SlotGrid items={slice} start={(current - 1) * perPage} />
+      <Pager page={current} pages={totalPages} total={items.length} unit={unitPlural} hrefFor={hrefFor} />
+    </div>
+
+    <div class="list-view" data-panel="recent" hidden>
+      <SlotGrid items={recent} start={0} />
+    </div>
+
+    <div class="list-view" data-panel="archive" hidden>
+      <div class="arch-scroll" data-slot="archive-scroll">
+        <div class="arch-tl">
+          {
+            archive.map((year) => {
+              const count = year.months.reduce((sum, month) => sum + month.items.length, 0);
+              return (
+                <>
+                  <h4 class="arch-year" aria-label={`${year.year}, ${count} ${count === 1 ? 'item' : 'items'}`} title={`${year.year} · ${count} ${count === 1 ? 'item' : 'items'}`}>
+                    {year.year}
+                  </h4>
+                  {year.months.map((month) => (
+                    <>
+                      <div class="arch-month">{month.month}</div>
+                      {month.items.map((item) => {
+                        const tags =
+                          item.kind === 'paper'
+                            ? `Paper · ${item.author || '—'}`
+                            : item.tags.slice(0, 2).map((tag) => `#${tag}`).join(' ') +
+                              (item.tags.length > 2 ? ` +${item.tags.length - 2}` : '');
+                        return (
+                          <a class="arch-item" href={item.href}>
+                            <span class="row">
+                              <span class="t">{item.title}</span>
+                              <span class="d">
+                                {item.kind === 'paper' ? item.iso.slice(0, 7).replace('-', '.') : item.date.slice(5)}
+                              </span>
+                            </span>
+                            <span class="tags">{tags}</span>
+                          </a>
+                        );
+                      })}
+                    </>
+                  ))}
+                </>
+              );
+            })
+          }
+        </div>
+      </div>
+    </div>
+
+    <div class="list-view" data-panel="search" data-search-state="idle" hidden>
+      <div class="search-only">
+        <div class="list-search">
+          <input
+            type="search"
+            role="searchbox"
+            data-search-input
+            placeholder={searchPlaceholder}
+            autocomplete="off"
+            maxlength="64"
+            aria-label={`Search ${unitPlural}`}
+          />
+        </div>
+        <div class="search-state-note" data-search-status>
+          <span>Type to search this shelf.</span><span></span>
+        </div>
+        <p class="search-hint">
+          Tip: <code>tag:design</code> or <code>#design</code> to filter by tag · <kbd>⌘K</kbd> to jump here
+        </p>
+        <div class="slot-grid" data-search-grid>
+          {
+            Array.from({ length: 12 }, (_, i) => (
+              <div class="slot empty" aria-hidden="true">
+                <div class="thumb">
+                  <span class="no">NO. {String(i + 1).padStart(2, '0')}</span>
+                </div>
+                <div class="info">NO DATA</div>
+              </div>
+            ))
+          }
+        </div>
+        <div class="pager" data-search-pager></div>
+      </div>
+    </div>
+
+    <div class="foot">
+      <a class="btn" href="/" data-esc>Back</a>
+    </div>
+  </div>
+</div>
+
+<script type="application/json" id="list-data" set:html={listData} />

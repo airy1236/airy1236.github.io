@@ -1,0 +1,17 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Stage from '../../../components/Stage.astro';
+import Ribbon from '../../../components/Ribbon.astro';
+import ListView from '../../../components/ListView.astro';
+---
+<BaseLayout
+  title="Articles"
+  lang="zh"
+  description="有关设计、颜色、界面与安静网络的文章与随笔。"
+  alternates={{ en: '/articles/', zh: '/zh/articles/' }}
+>
+  <Stage screen="articles">
+    <Ribbon cn="Articles" en="ARTICLES" />
+    <ListView kind="article" lang="zh" base="/zh/articles/" />
+  </Stage>
+</BaseLayout>

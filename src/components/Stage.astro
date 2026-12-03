@@ -1,0 +1,28 @@
+---
+interface Props {
+  screen: string;
+  bg?: string;
+  dim?: boolean;
+  wash?: boolean;
+  label?: string;
+}
+
+const { screen, bg = '/assets/background.png', dim = true, wash = false, label } = Astro.props;
+const hasWebp = bg === '/assets/background.png';
+---
+<section class="screen on" id={`scr-${screen}`} data-screen={screen} aria-label={label}>
+  <picture class="bg-picture">
+    {hasWebp && <source srcset="/assets/background.webp" type="image/webp" />}
+    <img
+      class="bg"
+      src={bg}
+      alt=""
+      fetchpriority="high"
+      decoding="async"
+      onerror="this.classList.add('is-missing')"
+    />
+  </picture>
+  {wash && <div class="wash" aria-hidden="true"></div>}
+  {dim && !wash && <div class="dim"></div>}
+  <slot />
+</section>

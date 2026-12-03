@@ -1,0 +1,24 @@
+---
+import visits from '../data/visits.json';
+
+const total = typeof visits.total === 'number' && visits.total >= 0 ? visits.total : null;
+const status = total === null ? (visits.status as string) || 'empty' : 'ready';
+const digits = total === null ? null : String(total).padStart(6, '0').slice(-6);
+const stamp = status === 'ready' ? `data as of ${visits.date}` : status === 'error' ? 'data unavailable' : 'no snapshot';
+---
+<div
+  class="visits"
+  id="visits"
+  title={status === 'ready'
+    ? `Site-wide total visits. Snapshot taken at build time on ${visits.date} — refreshed nightly.`
+    : 'No visit snapshot is available for this build.'}
+  aria-label={status === 'ready' ? `Total visits, snapshot as of ${visits.date}` : 'Total visits, snapshot unavailable'}
+>
+  <i class="rv tl"></i><i class="rv tr"></i><i class="rv bl"></i><i class="rv br"></i>
+  <div class="v-label">Visitors</div>
+  <div class="v-digits">
+    {digits ? digits.split('').map((d) => <span class="vd">{d}</span>) : <span class="vd vd-empty">—</span>}
+  </div>
+  <div class="v-sub">welcome, and take your time</div>
+  <div class="v-stamp">{stamp}</div>
+</div>

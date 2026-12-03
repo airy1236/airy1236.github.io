@@ -1,0 +1,13 @@
+---
+interface Props {
+  alt?: string;
+}
+const { alt = '' } = Astro.props;
+---
+<div class="r-chibi">
+  <div class="say">Ciallo~ ☆</div>
+  <picture>
+    <source srcset="/assets/Tomotake%20Yoshino.webp" type="image/webp" />
+    <img src="/assets/Tomotake%20Yoshino.png" alt={alt} loading="lazy" decoding="async" />
+  </picture>
+</div>

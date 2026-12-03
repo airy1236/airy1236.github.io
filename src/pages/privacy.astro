@@ -1,0 +1,93 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Stage from '../components/Stage.astro';
+import Ribbon from '../components/Ribbon.astro';
+import Chibi from '../components/Chibi.astro';
+---
+<BaseLayout title="Privacy" description="Privacy, third-party services and credits for this site." hasHeading>
+  <Stage screen="reader" label="Privacy">
+    <Ribbon cn="Privacy" en="PRIVACY" />
+    <div class="sys">
+      <aside class="side">
+        <div class="r-info">
+          <div class="no">NO. 99</div>
+          <span class="cat">Privacy</span>
+        </div>
+        <nav class="r-toc" aria-label="Privacy contents">
+          <a href="#privacy">Privacy</a>
+          <a href="#third-parties">Third parties</a>
+          <a href="#local-data">Local data</a>
+          <a href="#credits">Credits</a>
+        </nav>
+      </aside>
+
+      <div class="main" id="main">
+        <div class="main-head">
+          <h3>Privacy</h3>
+          <span class="hint">Esc to go back</span>
+        </div>
+
+        <div class="r-body">
+          <h1 class="r-body-title">Privacy &amp; Credits</h1>
+          <div class="r-date">Last updated · 2026.12</div>
+          <div class="r-rule" aria-hidden="true"></div>
+
+          <h3 id="privacy">Privacy</h3>
+          <p>
+            This is a personal, non-commercial study site. It has no account system, no advertising, and no
+            analytics script. The pages are static files; nothing about your visit is sent to the author.
+          </p>
+
+          <h3 id="third-parties">Third parties</h3>
+          <ul class="doc-list">
+            <li><b>giscus.app / github.com</b> — only when a repository is configured, and only on pages with
+              comments. The embedded thread is served by GitHub Discussions and signing in requires a GitHub
+              account. You can disable the embed in
+              <a href="/setting/">Setting → Reading → Hide comments</a>.</li>
+            <li><b>avatars.githubusercontent.com</b> — profile images shown inside the embedded giscus thread.</li>
+            <li><b>api.github.com</b> — called by the nightly GitHub Actions build for the Repository snapshot
+              and other build-time data. The guestbook count reads giscus metadata in the browser instead, so no
+              extra GitHub API request is made by your visit.</li>
+            <li><b>No analytics, no CDN fonts, no tracking pixels.</b> The visit counter is a build-time number,
+              not a live request.</li>
+          </ul>
+
+          <h3 id="local-data">Local data</h3>
+          <p>
+            Preferences, reading positions and (until giscus is connected) guestbook notes are stored in
+            <code>localStorage</code> on this device. They never leave the browser. You can export or clear them
+            from the Data tab in <a href="/setting/">Setting</a>.
+          </p>
+
+          <h3 id="credits">Credits</h3>
+          <ul class="doc-list">
+            <li>
+              <b>Visual language</b> — the 16:9 stage, coral/paper palette, slanted ribbon and slot grid are a
+              structural homage to the UI of <i>Senren*Banka</i> (Yuzusoft). This is a personal study in interface
+              design, not an official product.
+            </li>
+            <li>
+              <b>Artwork</b> — the background and character images remain the property of their original rights
+              holders. They are included for personal, non-commercial study only and can be replaced by dropping
+              new files into <code>public/assets/</code> with the same names.
+            </li>
+            <li>
+              <b>Type</b> — system serif and sans stacks only; no webfonts are downloaded.
+            </li>
+            <li>
+              <b>Code</b> — built with Astro. Source is available on
+              <a href="https://github.com/airy1236" target="_blank" rel="noopener noreferrer">GitHub</a>.
+            </li>
+          </ul>
+          <div class="r-end" aria-hidden="true">❀</div>
+        </div>
+
+        <div class="foot only-back">
+          <a class="btn" href="/" data-esc>Back</a>
+        </div>
+      </div>
+
+      <Chibi alt="Tomotake Yoshino" />
+    </div>
+  </Stage>
+</BaseLayout>

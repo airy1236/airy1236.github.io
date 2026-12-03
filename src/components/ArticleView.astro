@@ -1,0 +1,126 @@
+---
+import { render } from 'astro:content';
+import Stage from './Stage.astro';
+import Ribbon from './Ribbon.astro';
+import LangToggle from './LangToggle.astro';
+import Comments from './Comments.astro';
+import Chibi from './Chibi.astro';
+import { getPostVariants } from '../lib/content';
+import { formatDate, pad2, postHref, stripMarkdown, type Lang } from '../lib/format';
+
+interface Props {
+  entry: any;
+  slug: string;
+  lang: Lang;
+  zhAvailable: boolean;
+}
+
+const { entry, slug, lang, zhAvailable } = Astro.props;
+const { Content, headings } = await render(entry);
+const toc = headings.filter((h: any) => h.depth === 2 || h.depth === 3);
+
+const variants = await getPostVariants();
+const index = variants.findIndex((v) => v.slug === slug);
+const before = variants[index - 1];
+const after = variants[index + 1];
+const pick = (v: any) => v?.[lang] ?? v?.en ?? v?.zh;
+const hrefFor = (v: any) => {
+  const target = pick(v);
+  if (!target) return null;
+  return postHref(v.slug, lang === 'zh' && v.zh ? 'zh' : 'en');
+};
+const prev = before ? { title: pick(before).data.title, href: hrefFor(before)! } : null;
+const next = after ? { title: pick(after).data.title, href: hrefFor(after)! } : null;
+
+const category = entry.data.category || 'Article';
+const date = formatDate(entry.data.date);
+const words = stripMarkdown(entry.body).split(/\s+/).filter(Boolean).length;
+const minutes = Math.max(1, Math.round(words / 220));
+const no = pad2(Math.max(1, index + 1));
+const tagQuery = (tag: string) => `${lang === 'zh' ? '/zh/articles/' : '/articles/'}?q=tag%3A${encodeURIComponent(tag)}#search`;
+---
+<Stage screen="reader" label={`${entry.data.title} — article`}>
+  <Ribbon cn={category} en={category.toUpperCase()} />
+  <div class="sys" data-slot="post-screen" data-post-slug={slug}>
+    <aside class="side">
+      <div class="r-info" data-slot="post-info">
+        <div class="no">NO. {no}</div>
+        <span class="cat">{category}</span>
+      </div>
+      {
+        toc.length > 1 && (
+          <nav class="r-toc" aria-label="Table of contents" data-slot="post-toc">
+            {toc.map((h: any, i: number) => (
+              <a href={`#${h.slug}`}><span class="sec">§ {pad2(i + 1)}</span>{h.text}</a>
+            ))}
+          </nav>
+        )
+      }
+    </aside>
+
+    <div class="main" id="main">
+      <div class="main-head">
+        <h3>Contents</h3>
+        <span class="head-tools">
+          <LangToggle
+            current={lang}
+            enHref={`/posts/${slug}/`}
+            zhHref={`/zh/posts/${slug}/`}
+            zhAvailable={zhAvailable}
+            slug={slug}
+          />
+          <span class="hint">Esc to go back</span>
+        </span>
+      </div>
+
+      <div class="r-body" id="article-body" data-slot="post-body">
+        <h1 class="r-body-title" data-slot="post-title">{entry.data.title}</h1>
+        <div class="r-date" data-slot="post-date">
+          {category} · {date} · {minutes} min read
+          {entry.data.updated && <> · updated {formatDate(entry.data.updated)}</>}
+        </div>
+        <div class="r-rule" aria-hidden="true"></div>
+        {
+          entry.data.tags.length > 0 && (
+            <div class="r-tags" data-slot="post-tags">
+              {entry.data.tags.map((tag: string) => (
+                <a class="tag-chip" href={tagQuery(tag)} aria-label={`search articles tagged ${tag}`}>#{tag}</a>
+              ))}
+            </div>
+          )
+        }
+        <Content />
+        <div class="r-end" aria-hidden="true">❀</div>
+        <Comments pageId={postHref(slug)} kind="article" />
+      </div>
+
+      <div class="foot">
+        <a class="btn" href={lang === 'zh' ? '/zh/articles/' : '/articles/'} data-esc data-slot="back">
+          Back to list
+        </a>
+        <div class="r-nav" data-slot="post-nav">
+          {
+            prev ? (
+              <a class="btn" href={prev.href} title={`Previous: ${prev.title}`} aria-label={`Previous: ${prev.title}`}>
+                ← Previous
+              </a>
+            ) : (
+              <span class="btn" aria-disabled="true" style="opacity:.38">← Previous</span>
+            )
+          }
+          {
+            next ? (
+              <a class="btn" href={next.href} title={`Next: ${next.title}`} aria-label={`Next: ${next.title}`}>
+                Next →
+              </a>
+            ) : (
+              <span class="btn" aria-disabled="true" style="opacity:.38">Next →</span>
+            )
+          }
+        </div>
+      </div>
+
+      <Chibi alt="Tomotake Yoshino" />
+    </div>
+  </div>
+</Stage>

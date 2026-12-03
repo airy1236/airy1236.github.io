@@ -1,0 +1,148 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Stage from '../components/Stage.astro';
+import Ribbon from '../components/Ribbon.astro';
+import visits from '../data/visits.json';
+
+const total = typeof visits.total === 'number' ? visits.total : null;
+const totalLabel = total === null ? '—' : total.toLocaleString('en-US');
+---
+<BaseLayout title="Setting" description="Small preferences that really work — saved in this browser.">
+  <Stage screen="settings" label="Setting">
+    <Ribbon cn="Setting" en="SYSTEM CONFIG" />
+
+    <div class="sys" data-settings>
+      <aside class="side" aria-label="Setting groups">
+        <button class="tab on" type="button" data-set-tab="appearance">Appearance</button>
+        <button class="tab" type="button" data-set-tab="reading">Reading</button>
+        <button class="tab" type="button" data-set-tab="content">Content</button>
+        <button class="tab" type="button" data-set-tab="data">Data</button>
+      </aside>
+
+      <div class="main" id="main">
+        <div class="main-head">
+          <h3 data-set-head>Appearance</h3>
+          <span class="hint">Saved in this browser</span>
+        </div>
+
+        <p class="set-warning" data-storage-warning>
+          Settings can't be saved in this browser. Changes apply to this visit only.
+        </p>
+
+        <div class="set-group" data-set-group="appearance">
+          <div class="set-row">
+            <label>Reduce motion</label>
+            <div class="seg" data-pref="reduceMotion" role="group" aria-label="Reduce motion">
+              <button type="button" data-val="system">Follow system</button>
+              <button type="button" data-val="on">On</button>
+              <button type="button" data-val="off">Off</button>
+            </div>
+            <output></output>
+          </div>
+          <div class="set-row">
+            <label>Reader width</label>
+            <div class="seg" data-pref="readerWidth" role="group" aria-label="Reader width">
+              <button type="button" data-val="comfortable">Comfortable</button>
+              <button type="button" data-val="wide">Wide</button>
+            </div>
+            <output></output>
+          </div>
+          <div class="set-row">
+            <label>Show ribbon</label>
+            <div class="seg" data-pref="showRibbon" role="group" aria-label="Show ribbon">
+              <button type="button" data-val="on">On</button>
+              <button type="button" data-val="off">Off</button>
+            </div>
+            <output></output>
+          </div>
+          <p class="set-note">Motion changes apply instantly; the ribbon setting hides the coral title band on every page.</p>
+        </div>
+
+        <div class="set-group" data-set-group="reading" hidden>
+          <div class="set-row">
+            <label for="textScale">Body text size</label>
+            <input id="textScale" type="range" min="90" max="130" step="5" data-range="textScale" />
+            <output>100%</output>
+          </div>
+          <div class="set-row">
+            <label>Code line numbers</label>
+            <div class="seg" data-pref="codeLines" role="group" aria-label="Code line numbers">
+              <button type="button" data-val="on">On</button>
+              <button type="button" data-val="off">Off</button>
+            </div>
+            <output></output>
+          </div>
+          <div class="set-row">
+            <label>Hide comments</label>
+            <div class="seg" data-pref="hideComments" role="group" aria-label="Hide comments">
+              <button type="button" data-val="off">Off</button>
+              <button type="button" data-val="on">On</button>
+            </div>
+            <output></output>
+          </div>
+          <p class="set-note">Text size only affects reading pages. Hiding comments skips the giscus iframe entirely.</p>
+        </div>
+
+        <div class="set-group" data-set-group="content" hidden>
+          <div class="set-row">
+            <label>Open external links in a new tab</label>
+            <div class="seg" data-pref="externalBlank" role="group" aria-label="Open external links in a new tab">
+              <button type="button" data-val="on">On</button>
+              <button type="button" data-val="off">Off</button>
+            </div>
+            <output></output>
+          </div>
+          <div class="set-row">
+            <label>Show tag lines on slots</label>
+            <div class="seg" data-pref="showTags" role="group" aria-label="Show tag lines on slots">
+              <button type="button" data-val="on">On</button>
+              <button type="button" data-val="off">Off</button>
+            </div>
+            <output></output>
+          </div>
+          <div class="set-row">
+            <label>Auto-load diagrams and 3D</label>
+            <div class="seg" data-pref="richMedia" role="group" aria-label="Auto-load diagrams and 3D">
+              <button type="button" data-val="on">On</button>
+              <button type="button" data-val="off">Off</button>
+            </div>
+            <output></output>
+          </div>
+          <p class="set-note">
+            All switches are real: external links gain target="blank", slot tag lines disappear when off, and rich
+            media waits for a click instead of downloading in the background.
+          </p>
+        </div>
+
+        <div class="set-group" data-set-group="data" hidden>
+          <div class="set-row">
+            <label>Total visits (snapshot)</label>
+            <span class="set-value">{totalLabel} · data as of {visits.date}</span>
+            <output></output>
+          </div>
+          <div class="set-row">
+            <label>Privacy notice</label>
+            <span class="set-value">Third-party domains, local storage and the visit counter explained.</span>
+            <a class="btn" href="/privacy/">Open</a>
+          </div>
+          <div class="set-row">
+            <label>Export my local data</label>
+            <span class="set-value">Download this browser's preferences as JSON.</span>
+            <button class="btn" type="button" data-export>Export</button>
+          </div>
+          <div class="set-row">
+            <label>Clear local data</label>
+            <span class="set-value">Removes preferences, reading positions and local comments.</span>
+            <button class="btn" type="button" data-clear>Clear…</button>
+          </div>
+          <p class="set-note">The visit counter is a build-time snapshot; it cannot be reset from this browser (D24).</p>
+        </div>
+
+        <div class="foot">
+          <button class="btn" type="button" data-reset>Reset all</button>
+          <a class="btn" href="/" data-esc>Back</a>
+        </div>
+      </div>
+    </div>
+  </Stage>
+</BaseLayout>

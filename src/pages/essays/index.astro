@@ -1,0 +1,16 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Stage from '../../components/Stage.astro';
+import Ribbon from '../../components/Ribbon.astro';
+import ListView from '../../components/ListView.astro';
+---
+<BaseLayout
+  title="Essays"
+  description="Papers and longer write-ups, typeset for the screen."
+  alternates={{ en: '/essays/', zh: '/zh/essays/' }}
+>
+  <Stage screen="essays">
+    <Ribbon cn="Essays" en="ESSAYS" />
+    <ListView kind="paper" lang="en" base="/essays/" />
+  </Stage>
+</BaseLayout>

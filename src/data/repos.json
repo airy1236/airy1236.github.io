@@ -1,0 +1,11 @@
+{
+  "updated": "2026.12.03",
+  "repos": [
+    { "name": "senren-replica", "desc": "A personal homepage rebuilt inside the visual language of a visual novel.", "lang": "HTML", "stars": 128, "updated": "2026.12.02", "url": "https://github.com/airy1236/senren-replica" },
+    { "name": "quiet-pages", "desc": "Notes and small experiments on calm, readable web interfaces.", "lang": "CSS", "stars": 64, "updated": "2026.11.20", "url": "https://github.com/airy1236/quiet-pages" },
+    { "name": "color-memory", "desc": "A tiny tool for keeping the colors that stay with you.", "lang": "JavaScript", "stars": 37, "updated": "2026.10.08", "url": "https://github.com/airy1236/color-memory" },
+    { "name": "paper-layouts", "desc": "Two-column academic layouts, typeset for the screen.", "lang": "HTML", "stars": 52, "updated": "2026.09.14", "url": "https://github.com/airy1236/paper-layouts" },
+    { "name": "fragment-notes", "desc": "A place for half-finished thoughts before they disappear.", "lang": "TypeScript", "stars": 21, "updated": "2026.08.03", "url": "https://github.com/airy1236/fragment-notes" },
+    { "name": "tiny-systems", "desc": "Small interface systems with surprisingly large feelings.", "lang": "JavaScript", "stars": 45, "updated": "2026.06.27", "url": "https://github.com/airy1236/tiny-systems" }
+  ]
+}

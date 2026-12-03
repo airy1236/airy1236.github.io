@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /articles/page/
+Disallow: /essays/page/
+Disallow: /zh/articles/page/
+Disallow: /zh/essays/page/
+
+Sitemap: https://airy1236.github.io/sitemap-index.xml

@@ -1,0 +1,19 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Stage from '../components/Stage.astro';
+---
+<BaseLayout title="Page not found" noindex>
+  <Stage screen="title" dim label="Page not found">
+    <div class="nf-wrap">
+      <div class="nf-card">
+        <div class="nf-no">404</div>
+        <h1>This page is not in the script.</h1>
+        <p>
+          The address may be mistyped, or the page may have been moved. Take the long way back to the title
+          screen — the menu is still where you left it.
+        </p>
+        <a class="btn solid" href="/">Return to title</a>
+      </div>
+    </div>
+  </Stage>
+</BaseLayout>

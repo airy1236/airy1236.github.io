@@ -1,0 +1,175 @@
+---
+import { render } from 'astro:content';
+import Stage from './Stage.astro';
+import LangToggle from './LangToggle.astro';
+import Comments from './Comments.astro';
+import { getPaperVariants } from '../lib/content';
+import { formatDate, pad2, paperHref, type Lang } from '../lib/format';
+
+interface Props {
+  entry: any;
+  slug: string;
+  lang: Lang;
+  zhAvailable: boolean;
+}
+
+const { entry, slug, lang, zhAvailable } = Astro.props;
+const { Content } = await render(entry);
+const variants = await getPaperVariants();
+const index = variants.findIndex((v) => v.slug === slug);
+const before = variants[index - 1];
+const after = variants[index + 1];
+const pick = (v: any) => v?.[lang] ?? v?.en ?? v?.zh;
+const hrefFor = (v: any) => paperHref(v.slug, lang === 'zh' && v.zh ? 'zh' : 'en');
+const prev = before ? { title: pick(before).data.title, href: hrefFor(before) } : null;
+const next = after ? { title: pick(after).data.title, href: hrefFor(after) } : null;
+const no = pad2(Math.max(1, index + 1));
+const year = entry.data.date.getUTCFullYear();
+const tags = entry.data.tags.length ? entry.data.tags : entry.data.keywords;
+const corresponding = entry.data.authors.some(
+  (author: any) => typeof author === 'object' && author?.corresponding
+);
+---
+<Stage screen="paper" label={`${entry.data.title} — paper`}>
+  <div class="paper-top">
+    <LangToggle
+      current={lang}
+      enHref={`/papers/${slug}/`}
+      zhHref={`/zh/papers/${slug}/`}
+      zhAvailable={zhAvailable}
+      slug={slug}
+    />
+    <a class="btn" href={lang === 'zh' ? '/zh/essays/' : '/essays/'} data-esc>Back to list</a>
+  </div>
+
+  <div class="paper-wrap">
+    <article class="paper" data-slot="paper-sheet">
+      <h1 data-slot="paper-title">{entry.data.title}</h1>
+      {
+        entry.data.authors.length > 0 && (
+          <div class="authors" data-slot="paper-authors">
+            {entry.data.authors.map((author: any, i: number) => (
+              <>
+                {i > 0 && ' · '}
+                {typeof author === 'string' ? (
+                  <span set:html={author} />
+                ) : (
+                  <span>
+                    {author.name}
+                    {author.affil?.map((id: number) => <sup>{id}</sup>)}
+                    {author.corresponding && <sup>*</sup>}
+                  </span>
+                )}
+              </>
+            ))}
+          </div>
+        )
+      }
+      {
+        entry.data.affiliations.length > 0 && (
+          <div class="affil">
+            {entry.data.affiliations.map((affiliation: any, i: number) => (
+              <>
+                {i > 0 && '  '}
+                {typeof affiliation === 'string' ? (
+                  <span set:html={affiliation} />
+                ) : (
+                  <span>
+                    <sup>{affiliation.id}</sup>
+                    {affiliation.name}
+                    {affiliation.dept ? `, ${affiliation.dept}` : ''}
+                    {affiliation.country ? ` (${affiliation.country})` : ''}
+                  </span>
+                )}
+              </>
+            ))}
+          </div>
+        )
+      }
+      {corresponding && <div class="meta">* Corresponding author</div>}
+      <div class="meta">
+        {entry.data.venue || 'Essay'}
+        {entry.data.venueType ? ` · ${entry.data.venueType}` : ''}
+        {' · '}{year}
+        {entry.data.doi && <> · DOI {entry.data.doi}</>}
+        {' · '}NO. {no}
+        {entry.data.updated && <> · updated {formatDate(entry.data.updated)}</>}
+      </div>
+      {
+        tags.length > 0 && (
+          <div class="paper-tags" data-slot="paper-tags">
+            {tags.map((tag: string) => (
+              <a
+                class="tag-chip"
+                href={`${lang === 'zh' ? '/zh/essays/' : '/essays/'}?q=tag%3A${encodeURIComponent(tag)}#search`}
+                aria-label={`search essays tagged ${tag}`}>#{tag}</a>
+            ))}
+          </div>
+        )
+      }
+
+      <div class="paper-head-grid">
+        <section class="abstract">
+          <h2>Abstract</h2>
+          <p>{entry.data.abstract}</p>
+        </section>
+        {
+          entry.data.figure && (
+            <figure data-fence="figure">
+              <img src={entry.data.figure} alt={entry.data.figureCaption || entry.data.title} loading="lazy" />
+              <figcaption>{entry.data.figureCaption}</figcaption>
+            </figure>
+          )
+        }
+      </div>
+
+      <div class="cols">
+        <Content />
+      </div>
+
+      {
+        entry.data.extra.length > 0 && (
+          <section class="paper-extra">
+            {entry.data.extra.map((paragraph: string) => (
+              <p>{paragraph}</p>
+            ))}
+          </section>
+        )
+      }
+
+      {
+        entry.data.pdf && (
+          <div class="paper-pdf">
+            <span class="file-ico" aria-hidden="true">▤</span>
+            <span>
+              <b>PDF</b>
+              <small>{entry.data.pdf.split('/').pop()}</small>
+            </span>
+            <a class="btn" href={entry.data.pdf} download>
+              Download ↓
+            </a>
+          </div>
+        )
+      }
+
+      <div class="paper-nav">
+        {
+          prev ? (
+            <a class="btn" href={prev.href} title={prev.title}>← Previous paper</a>
+          ) : (
+            <span class="btn" aria-disabled="true" style="opacity:.38">← Previous paper</span>
+          )
+        }
+        {
+          next ? (
+            <a class="btn" href={next.href} title={next.title}>Next paper →</a>
+          ) : (
+            <span class="btn" aria-disabled="true" style="opacity:.38">Next paper →</span>
+          )
+        }
+      </div>
+
+      <Comments pageId={paperHref(slug)} kind="paper" />
+    </article>
+  </div>
+</Stage>

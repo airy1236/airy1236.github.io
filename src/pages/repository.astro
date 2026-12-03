@@ -1,0 +1,67 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Stage from '../components/Stage.astro';
+import Ribbon from '../components/Ribbon.astro';
+import { siteConfig } from '../../site.config';
+import reposData from '../data/repos.json';
+
+const repos = reposData.repos;
+---
+<BaseLayout
+  title="Repository"
+  description="Public repositories, fetched at build time and served as a static snapshot."
+>
+  <Stage screen="repos" label="Repository">
+    <Ribbon cn="Repository" en="GITHUB REPOS" />
+    <div class="sys">
+      <aside class="side">
+        <div class="repo-badge">
+          <div class="rb-ico">⌘</div>
+          <div class="rb-user">@{siteConfig.githubUser}</div>
+          <div class="rb-sub">Public repositories</div>
+        </div>
+        <button class="btn solid" data-repo-sync type="button">↻ Sync from GitHub</button>
+        <a class="btn" href={siteConfig.githubProfile} target="_blank" rel="noopener noreferrer">Open profile ↗</a>
+        <div class="repo-note">
+          <b>❀ About this shelf</b>This list is a static snapshot taken during the nightly build — the page itself
+          makes no request to GitHub, so it cannot hit the API rate limit.
+        </div>
+        <div class="repo-meta">data as of {reposData.updated}</div>
+      </aside>
+
+      <div class="main" id="main">
+        <div class="main-head">
+          <h3>Repositories</h3>
+          <span class="hint"><b>{repos.length} repos</b> · click a card to open GitHub</span>
+        </div>
+        <div class="repo-list">
+          {
+            repos.map((repo) => (
+              <a class="repo-card" href={repo.url} target="_blank" rel="noopener noreferrer">
+                <div class="rn">
+                  ❀ {repo.name}
+                  <span class="go">↗</span>
+                </div>
+                <div class="rd">{repo.desc}</div>
+                <div class="rm">
+                  <span class="lang">
+                    <i class="dot" />
+                    {repo.lang}
+                  </span>
+                  <span class="tag">★ {repo.stars}</span>
+                  <span class="tag">updated {repo.updated}</span>
+                </div>
+              </a>
+            ))
+          }
+        </div>
+        <div class="pager">
+          <span class="pg-info">1 / 1 · {repos.length} repos</span>
+        </div>
+        <div class="foot">
+          <a class="btn" href="/" data-esc>Back</a>
+        </div>
+      </div>
+    </div>
+  </Stage>
+</BaseLayout>

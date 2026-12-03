@@ -1,0 +1,3714 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>鍗冩亱*涓囪姳 鈥?瀹屾暣鐣岄潰澶嶅埢</title>
+  <style>
+    :root {
+      --coral: #e87961;
+      --coral-2: #d45c48;
+      --coral-3: #b94638;
+      --cream: #fff8ee;
+      --paper: #f7f0e2;
+      --ink: #4a342b;
+      --muted: #9a8371;
+      --line: #d9c2a4;
+      --shadow: 0 12px 40px rgba(20, 10, 10, .45);
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    html,
+    body {
+      height: 100%;
+      margin: 0
+    }
+
+    body {
+      background: #0d0d12;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      font-family: "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", sans-serif;
+      color: var(--ink)
+    }
+
+    button,
+    input {
+      font-family: inherit
+    }
+
+    button {
+      cursor: pointer
+    }
+
+    .game {
+      position: relative;
+      width: min(100vw, 177.78vh);
+      aspect-ratio: 16/9;
+      overflow: hidden;
+      background: #f7f4ee;
+      user-select: none;
+      box-shadow: 0 0 60px rgba(0, 0, 0, .65)
+    }
+
+    .screen {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity .35s, visibility .35s
+    }
+
+    .screen.on {
+      opacity: 1;
+      visibility: visible
+    }
+
+    .bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center
+    }
+
+    .dim {
+      position: absolute;
+      inset: 0;
+      background: rgba(32, 20, 26, .72);
+      backdrop-filter: blur(1px)
+    }
+
+    .dim.soft {
+      background: rgba(34, 22, 28, .48)
+    }
+
+    .flower {
+      color: var(--coral-3);
+      font-size: 1.1em
+    }
+
+    /* ---------- 鏍囬 ---------- */
+    .wash {
+      position: absolute;
+      left: 0;
+      top: 26%;
+      bottom: 0;
+      width: 38%;
+      background: linear-gradient(90deg, rgba(255, 255, 255, .94), rgba(255, 255, 255, .66) 35%, rgba(255, 255, 255, 0));
+      pointer-events: none
+    }
+
+    .title-menu {
+      position: absolute;
+      left: 2.5%;
+      top: 27%;
+      bottom: 7%;
+      z-index: 4;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between
+    }
+
+    .mi {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: .66em;
+      border: 0;
+      background: transparent;
+      text-align: left;
+      padding: .12em .5em .12em .15em;
+      color: #5a4135;
+      transition: color .18s, transform .18s
+    }
+
+    .mi .ico {
+      width: 1.05em;
+      height: 1.05em;
+      flex: none;
+      display: grid;
+      place-items: center;
+      color: #b17c4b;
+      line-height: 1;
+      font-size: clamp(18px, 1.9vw, 31px);
+      transition: color .2s, transform .2s
+    }
+
+    .mi .ico svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round
+    }
+
+    .mi .cn {
+      font-family: "SimSun", "Songti SC", "Noto Serif SC", serif;
+      font-weight: 700;
+      font-size: clamp(17px, 1.85vw, 31px);
+      letter-spacing: .08em;
+      white-space: nowrap
+    }
+
+    .mi:hover,
+    .mi.on {
+      color: var(--coral-3);
+      transform: translateX(3px)
+    }
+
+    .mi:hover .ico,
+    .mi.on .ico {
+      color: var(--coral-2);
+      transform: scale(1.12)
+    }
+
+    .selbar {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 4px;
+      background: var(--coral-2);
+      border-radius: 0 2px 2px 0;
+      transition: top .22s, height .22s;
+      pointer-events: none
+    }
+
+    /* ---------- 閫氱敤绯荤粺闈㈡澘 ---------- */
+    .ribbon {
+      position: absolute;
+      left: 0;
+      top: 0;
+      height: 8.2%;
+      width: 17%;
+      z-index: 4;
+      background: linear-gradient(100deg, var(--coral), #ef9a80);
+      clip-path: polygon(0 0, 100% 0, 92% 100%, 0 100%);
+      display: flex;
+      align-items: center;
+      gap: .55em;
+      padding-left: 2.2%;
+      color: #fff;
+      box-shadow: 0 3px 12px rgba(0, 0, 0, .2)
+    }
+
+    .ribbon .r-ico {
+      font-size: clamp(12px, 1.5vw, 25px);
+      opacity: .95
+    }
+
+    .ribbon .r-cn {
+      font-family: "SimSun", "Songti SC", serif;
+      font-size: clamp(13px, 1.5vw, 25px);
+      font-weight: 700;
+      letter-spacing: .08em
+    }
+
+    .ribbon .r-en {
+      font-size: clamp(6px, .55vw, 9px);
+      letter-spacing: .18em;
+      opacity: .85;
+      margin-top: -.2em
+    }
+
+    .sys {
+      position: absolute;
+      left: 3.5%;
+      right: 3.5%;
+      top: 10%;
+      bottom: 5%;
+      z-index: 3;
+      display: flex;
+      gap: 2%;
+      background: rgba(255, 249, 239, .95);
+      border: 2px solid var(--coral-2);
+      box-shadow: var(--shadow), inset 0 0 0 4px rgba(255, 255, 255, .7);
+      padding: 1.6% 2%;
+      border-radius: 3px
+    }
+
+    .sys:before,
+    .sys:after {
+      content: "鉂€";
+      position: absolute;
+      color: var(--coral);
+      font-size: clamp(10px, 1vw, 16px);
+      opacity: .75
+    }
+
+    .sys:before {
+      left: .4%;
+      top: .4%
+    }
+
+    .sys:after {
+      right: .5%;
+      bottom: .3%
+    }
+
+    .side {
+      width: 17%;
+      display: flex;
+      flex-direction: column;
+      gap: .5em;
+      border-right: 1px solid var(--line);
+      padding-right: 1.1%;
+      flex: none
+    }
+
+    .main {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column
+    }
+
+    .tab {
+      border: 1px solid transparent;
+      background: linear-gradient(90deg, rgba(255, 255, 255, .7), rgba(246, 235, 220, .45));
+      color: var(--ink);
+      padding: .55em .8em;
+      text-align: left;
+      border-radius: 2px;
+      font-size: clamp(10px, 1.02vw, 17px);
+      letter-spacing: .04em
+    }
+
+    .tab:hover {
+      border-color: var(--coral)
+    }
+
+    .tab.on {
+      background: linear-gradient(90deg, var(--coral), #f0a98e);
+      color: #fff;
+      border-color: var(--coral-2)
+    }
+
+    .main-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: .55em;
+      margin-bottom: .7em
+    }
+
+    .main-head h3 {
+      margin: 0;
+      font-size: clamp(12px, 1.25vw, 21px);
+      font-family: "SimSun", "Songti SC", serif;
+      color: var(--coral-3)
+    }
+
+    .hint {
+      font-size: clamp(8px, .78vw, 13px);
+      color: var(--muted)
+    }
+
+    .btn {
+      border: 1px solid var(--coral-2);
+      background: rgba(255, 255, 255, .72);
+      color: var(--coral-3);
+      padding: .42em 1.1em;
+      border-radius: 2px;
+      font-size: clamp(9px, .9vw, 15px)
+    }
+
+    .btn:hover {
+      background: var(--coral-2);
+      color: #fff
+    }
+
+    .btn.solid {
+      background: var(--coral-2);
+      color: #fff
+    }
+
+    .foot {
+      display: flex;
+      justify-content: flex-end;
+      gap: .7em;
+      margin-top: auto;
+      padding-top: .8em
+    }
+
+    .toast {
+      position: absolute;
+      left: 50%;
+      bottom: 5%;
+      transform: translate(-50%, 8px);
+      z-index: 30;
+      background: rgba(36, 24, 30, .88);
+      color: #fff3e6;
+      border: 1px solid rgba(255, 190, 160, .45);
+      padding: .55em 1.2em;
+      border-radius: 20px;
+      font-size: clamp(10px, 1vw, 16px);
+      opacity: 0;
+      transition: .28s;
+      pointer-events: none
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0)
+    }
+
+    /* ---------- 瀛樻。 ---------- */
+    .slot-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      gap: .8em;
+      flex: 1;
+      min-height: 0
+    }
+
+    .slot {
+      border: 1px solid var(--line);
+      background: #fffdf8;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border-radius: 2px;
+      transition: .2s;
+      padding: 0;
+      color: inherit;
+      text-align: left
+    }
+
+    .slot:hover {
+      border-color: var(--coral-2);
+      box-shadow: 0 0 0 2px rgba(232, 121, 97, .2)
+    }
+
+    .slot .thumb {
+      height: 47%;
+      background: #2d2730 center/cover no-repeat;
+      position: relative
+    }
+
+    .slot .thumb:after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(0deg, rgba(0, 0, 0, .28), transparent 70%)
+    }
+
+    .slot .no {
+      position: absolute;
+      left: 5%;
+      top: 6%;
+      background: rgba(255, 250, 240, .9);
+      color: var(--coral-3);
+      padding: .1em .5em;
+      font-size: clamp(7px, .68vw, 11px);
+      z-index: 1
+    }
+
+    .slot .info {
+      padding: .4em .55em;
+      font-size: clamp(8px, .78vw, 13px);
+      line-height: 1.5;
+      display: flex;
+      flex-direction: column;
+      gap: .15em
+    }
+
+    .slot .info b {
+      color: var(--coral-3)
+    }
+
+    .slot .info small {
+      color: var(--muted)
+    }
+
+    .slot.empty .thumb {
+      background: repeating-linear-gradient(45deg, #f0e8db, #f0e8db 7px, #e9dfd0 7px, #e9dfd0 14px)
+    }
+
+    .slot.empty .info {
+      color: var(--muted);
+      justify-content: center;
+      align-items: center;
+      font-family: serif;
+      letter-spacing: .16em
+    }
+
+    /* ---------- Articles / Essays锛氭部鐢ㄥ師鐗堝瓨妗ｆЫ浣嶆帓鐗?---------- */
+    .slot .thumb {
+      background-position: center;
+      background-size: cover
+    }
+
+    .slot .info b {
+      display: block;
+      line-height: 1.3;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap
+    }
+
+    .slot .info span {
+      display: block;
+      line-height: 1.35;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap
+    }
+
+    .slot .info small {
+      display: block;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis
+    }
+
+    /* ---------- 闃呰 ---------- */
+    .r-info {
+      border: 1px solid var(--line);
+      background: #fffdf8;
+      border-radius: 2px;
+      padding: .6em .7em;
+      margin-bottom: .9em
+    }
+
+    .r-info .no {
+      font-size: clamp(10px, .9vw, 15px);
+      color: var(--coral-3);
+      letter-spacing: .12em
+    }
+
+    .r-info .cat {
+      display: inline-block;
+      margin-top: .4em;
+      font-size: clamp(8px, .75vw, 12px);
+      color: var(--muted);
+      border: 1px solid var(--line);
+      padding: .1em .5em
+    }
+
+    #scr-reader .side {
+      padding-top: clamp(110px, 14vw, 190px)
+    }
+
+    .r-toc {
+      display: flex;
+      flex-direction: column;
+      gap: .3em;
+      overflow: auto;
+      flex: 1;
+      padding-right: .2em
+    }
+
+    .r-toc button {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      text-align: left;
+      padding: .45em .5em;
+      border-radius: 2px;
+      font-size: clamp(10px, .9vw, 15px);
+      line-height: 1.4
+    }
+
+    .r-toc button:hover {
+      background: rgba(232, 121, 97, .12);
+      color: var(--coral-3)
+    }
+
+    .r-toc button.on {
+      background: var(--coral-2);
+      color: #fff
+    }
+
+    .r-toc button small {
+      display: block;
+      opacity: .75;
+      font-size: .82em;
+      margin-top: .15em
+    }
+
+    .r-toc button .sec {
+      font-family: Georgia, serif;
+      color: var(--coral-3);
+      margin-right: .4em
+    }
+
+    .r-toc button.on .sec {
+      color: #fff
+    }
+
+    .r-body {
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+      padding: .2em 3% .4em 0
+    }
+
+    .r-body h2 {
+      margin: 0 0 .35em;
+      font-family: "SimSun", "Songti SC", serif;
+      font-size: clamp(20px, 2.5vw, 42px);
+      font-weight: 500;
+      color: var(--coral-3);
+      line-height: 1.35
+    }
+
+    .r-body h3 {
+      font-family: "SimSun", "Songti SC", serif;
+      font-size: clamp(14px, 1.5vw, 24px);
+      font-weight: 500;
+      color: var(--coral-3);
+      margin: 1.3em 0 .5em;
+      scroll-margin-top: .6em
+    }
+
+    .r-body h3:first-of-type {
+      margin-top: .7em
+    }
+
+    .r-date {
+      font-size: clamp(9px, .85vw, 14px);
+      color: var(--muted);
+      letter-spacing: .1em;
+      margin-bottom: 1.3em
+    }
+
+    .r-rule {
+      height: 1px;
+      background: var(--line);
+      margin: 0 0 1.3em;
+      position: relative
+    }
+
+    .r-rule:after {
+      content: "鉂€";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      background: #fff9f0;
+      color: var(--coral);
+      padding: 0 .5em;
+      font-size: clamp(10px, 1vw, 16px)
+    }
+
+    .r-body p {
+      font-size: clamp(13px, 1.32vw, 22px);
+      line-height: 2;
+      margin: 0 0 1.2em;
+      color: var(--ink);
+      max-width: 54em
+    }
+
+    .r-end {
+      text-align: center;
+      color: var(--coral);
+      letter-spacing: .4em;
+      margin-top: 2em;
+      font-size: clamp(11px, 1vw, 16px)
+    }
+
+    .r-nav {
+      display: flex;
+      gap: .6em;
+      margin-left: auto
+    }
+
+    .r-chibi {
+      position: absolute;
+      left: 1.2%;
+      top: 1.5%;
+      right: auto;
+      bottom: auto;
+      width: clamp(88px, 9vw, 150px);
+      z-index: 6;
+      pointer-events: none;
+      opacity: .93;
+      filter: drop-shadow(0 4px 10px rgba(90, 40, 30, .25))
+    }
+
+    .r-chibi img {
+      width: 100%;
+      height: auto;
+      display: block
+    }
+
+    .r-chibi .say {
+      position: absolute;
+      left: 72%;
+      right: auto;
+      top: 6%;
+      white-space: nowrap;
+      font-family: Georgia, serif;
+      font-style: italic;
+      font-size: clamp(11px, 1vw, 16px);
+      color: var(--coral-3);
+      background: rgba(255, 252, 246, .95);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: .3em .8em;
+      transform: rotate(6deg)
+    }
+
+    /* ---------- 璁烘枃锛圗ssays锛?---------- */
+    .paper-wrap {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3% 6%
+    }
+
+    .paper {
+      width: min(1120px, 100%);
+      height: 100%;
+      background: #fffefa;
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+      overflow: auto;
+      padding: 3.2% 4.5%;
+      font-family: "Times New Roman", Times, serif;
+      color: #1a1a1a
+    }
+
+    .paper h1 {
+      font-size: clamp(18px, 1.85vw, 32px);
+      line-height: 1.25;
+      text-align: center;
+      margin: 0 0 1em;
+      font-weight: 700
+    }
+
+    .paper .authors {
+      text-align: center;
+      font-size: clamp(11px, 1.05vw, 18px);
+      margin-bottom: .35em
+    }
+
+    .paper .authors sup {
+      font-size: .7em
+    }
+
+    .paper .affil {
+      text-align: center;
+      font-size: clamp(9px, .92vw, 15px);
+      color: #333;
+      margin-bottom: 1.8em
+    }
+
+    .paper .cols {
+      column-count: 2;
+      column-gap: 3em;
+      column-rule: 1px solid #e0d8cc;
+      font-size: clamp(10px, .95vw, 16px);
+      line-height: 1.55;
+      text-align: justify
+    }
+
+    .paper .cols h2 {
+      column-span: all;
+      text-align: center;
+      font-size: 1.15em;
+      margin: .4em 0 1em
+    }
+
+    .paper .cols p {
+      margin: 0 0 .85em;
+      text-indent: 1.5em
+    }
+
+    .paper .cols p.noindent {
+      text-indent: 0
+    }
+
+    .paper figure {
+      break-inside: avoid;
+      margin: 1em 0;
+      text-align: center;
+      border: 1px solid #e6ded2;
+      border-radius: 4px;
+      padding: 1em;
+      background: #fbf8f2
+    }
+
+    .paper figure img {
+      width: 100%;
+      max-height: 15em;
+      object-fit: contain;
+      display: block;
+      margin-bottom: .5em
+    }
+
+    .paper figcaption {
+      font-size: .9em;
+      line-height: 1.4;
+      text-align: left;
+      color: #333
+    }
+
+    .paper-nav {
+      display: flex;
+      gap: .6em;
+      margin: 1.4em 0 0;
+      justify-content: center;
+      column-span: all;
+      font-family: "Microsoft YaHei", sans-serif
+    }
+
+    .paper-back {
+      position: absolute;
+      right: 2%;
+      top: 2%;
+      z-index: 5
+    }
+
+    /* ---------- 璁剧疆 ---------- */
+    .set-group {
+      display: flex;
+      flex-direction: column;
+      gap: .45em;
+      overflow: auto;
+      padding-right: .4em
+    }
+
+    .set-row {
+      display: flex;
+      align-items: center;
+      gap: 1em;
+      border-bottom: 1px dashed var(--line);
+      padding: .5em .2em;
+      font-size: clamp(9px, .92vw, 15px)
+    }
+
+    .set-row label {
+      width: 28%;
+      flex: none;
+      color: #5d4437
+    }
+
+    .set-row input[type=range] {
+      flex: 1;
+      accent-color: var(--coral-2)
+    }
+
+    .set-row output {
+      width: 2.6em;
+      text-align: right;
+      color: var(--coral-3);
+      font-variant-numeric: tabular-nums
+    }
+
+    .seg {
+      display: flex;
+      gap: .4em;
+      flex: 1
+    }
+
+    .seg button {
+      flex: 1;
+      border: 1px solid var(--line);
+      background: #fffdf8;
+      color: var(--ink);
+      padding: .35em 0;
+      border-radius: 2px;
+      font-size: inherit
+    }
+
+    .seg button.on {
+      background: var(--coral-2);
+      border-color: var(--coral-2);
+      color: #fff
+    }
+
+    /* ---------- 閴磋祻 ---------- */
+    #galBody {
+      flex: 1;
+      min-height: 0;
+      overflow: auto
+    }
+
+    .gal-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: .7em;
+      overflow: auto;
+      align-content: start;
+      padding-right: .4em
+    }
+
+    .gitem {
+      border: 1px solid var(--line);
+      background: #fffdf8;
+      padding: .25em;
+      position: relative;
+      border-radius: 2px
+    }
+
+    .gitem img {
+      width: 100%;
+      aspect-ratio: 16/9;
+      object-fit: cover;
+      display: block
+    }
+
+    .gitem span {
+      display: block;
+      font-size: clamp(7px, .7vw, 12px);
+      padding: .35em .2em 0;
+      color: #6b5243
+    }
+
+    .gitem.locked img {
+      filter: brightness(.25) grayscale(1)
+    }
+
+    .gitem.locked:after {
+      content: "馃敀";
+      position: absolute;
+      left: 50%;
+      top: 42%;
+      transform: translate(-50%, -50%);
+      font-size: clamp(14px, 1.7vw, 28px);
+      filter: grayscale(1)
+    }
+
+    .music {
+      display: flex;
+      align-items: center;
+      gap: 1em;
+      border: 1px solid var(--line);
+      background: #fffdf8;
+      padding: .8em 1em;
+      margin-bottom: .8em
+    }
+
+    .music .cover {
+      width: clamp(38px, 5vw, 82px);
+      height: clamp(38px, 5vw, 82px);
+      background: url('../../public/assets/gallery/g6.jpg') center/cover;
+      border: 1px solid var(--coral)
+    }
+
+    .music .meta {
+      flex: 1;
+      font-size: clamp(9px, .9vw, 15px)
+    }
+
+    .music .meta b {
+      display: block;
+      color: var(--coral-3);
+      margin-bottom: .25em;
+      font-size: 1.1em
+    }
+
+    .music .bar {
+      height: 5px;
+      background: #e7d9c6;
+      border-radius: 5px;
+      margin-top: .4em
+    }
+
+    .music .bar i {
+      display: block;
+      width: 34%;
+      height: 100%;
+      background: var(--coral);
+      border-radius: 5px
+    }
+
+    .mctrl {
+      display: flex;
+      gap: .35em
+    }
+
+    .mctrl button {
+      width: 2.2em;
+      height: 2.2em;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--coral-3);
+      border-radius: 50%
+    }
+
+    /* ---------- Resources锛堣祫婧愰摼鎺ュ簱锛屾部鐢ㄥ師鐗堜笁鏍忛鏋讹級 ---------- */
+    #scr-flow .dim {
+      background: rgba(32, 20, 26, .72)
+    }
+
+    .res {
+      position: absolute;
+      inset: 9% 3% 3%;
+      z-index: 3;
+      display: flex;
+      gap: 1.5%
+    }
+
+    .res-left {
+      width: 21%;
+      display: flex;
+      flex-direction: column;
+      gap: .6em
+    }
+
+    .res-cap {
+      background: #fffaf0;
+      border: 2px solid var(--coral-2);
+      padding: .5em .75em;
+      font-size: clamp(9px, .9vw, 15px);
+      box-shadow: var(--shadow);
+      color: var(--coral-3);
+      font-family: "SimSun", "Songti SC", serif;
+      letter-spacing: .05em
+    }
+
+    .res-preview {
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+      background: rgba(255, 250, 240, .96);
+      border: 1px solid var(--coral-2);
+      box-shadow: var(--shadow);
+      padding: 1em;
+      display: flex;
+      flex-direction: column;
+      gap: .7em
+    }
+
+    .res-preview .pv-ico {
+      width: 3.2em;
+      height: 3.2em;
+      flex: none;
+      border: 1px solid var(--coral-2);
+      border-radius: 4px;
+      background: linear-gradient(135deg, var(--coral), #f0a98e);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-family: Georgia, serif;
+      font-size: clamp(18px, 2vw, 32px);
+      box-shadow: 0 3px 10px rgba(180, 90, 60, .2)
+    }
+
+    .res-preview h4 {
+      margin: 0;
+      font-family: "SimSun", "Songti SC", serif;
+      font-size: clamp(12px, 1.25vw, 21px);
+      font-weight: 600;
+      color: var(--coral-3);
+      line-height: 1.35
+    }
+
+    .res-preview .pv-tag {
+      align-self: flex-start;
+      border: 1px solid var(--line);
+      background: #fffdf8;
+      padding: .1em .6em;
+      border-radius: 12px;
+      font-size: clamp(8px, .75vw, 12px);
+      color: var(--muted)
+    }
+
+    .res-preview p {
+      margin: 0;
+      font-size: clamp(9px, .9vw, 15px);
+      line-height: 1.75;
+      color: var(--ink)
+    }
+
+    .res-preview .pv-rule {
+      height: 1px;
+      background: var(--line);
+      position: relative;
+      margin: .2em 0
+    }
+
+    .res-preview .pv-rule:after {
+      content: "鉂€";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      background: #fffaf0;
+      color: var(--coral);
+      padding: 0 .5em;
+      font-size: clamp(9px, .9vw, 14px)
+    }
+
+    .res-preview .pv-url {
+      font-size: clamp(8px, .78vw, 13px);
+      color: var(--muted);
+      word-break: break-all;
+      line-height: 1.5
+    }
+
+    .res-left .btn {
+      width: 100%;
+      text-align: center
+    }
+
+    .res-center {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      background: rgba(255, 249, 239, .95);
+      border: 2px solid var(--coral-2);
+      box-shadow: var(--shadow), inset 0 0 0 4px rgba(255, 255, 255, .7);
+      padding: 1.2% 1.4%
+    }
+
+    .res-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: .55em;
+      flex: none;
+      gap: 1em
+    }
+
+    .res-head h3 {
+      margin: 0;
+      font-size: clamp(12px, 1.25vw, 21px);
+      font-family: "SimSun", "Songti SC", serif;
+      color: var(--coral-3);
+      white-space: nowrap
+    }
+
+    .res-head .hint b {
+      color: var(--coral-3);
+      font-weight: 600
+    }
+
+    .res-search {
+      flex: none;
+      margin: .7em 0 .2em
+    }
+
+    .res-search input {
+      width: 100%;
+      border: 1px solid var(--line);
+      background: #fffdf8;
+      color: var(--ink);
+      padding: .5em .75em;
+      border-radius: 2px;
+      font-size: clamp(9px, .9vw, 15px);
+      outline: none
+    }
+
+    .res-search input:focus {
+      border-color: var(--coral-2);
+      box-shadow: 0 0 0 2px rgba(232, 121, 97, .18)
+    }
+
+    .res-search input::placeholder {
+      color: var(--muted)
+    }
+
+    .res-grid {
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: .7em;
+      align-content: start;
+      padding: .6em .2em .2em 0
+    }
+
+    .rcard {
+      position: relative;
+      border: 1px solid var(--line);
+      background: #fffdf8;
+      border-radius: 3px;
+      padding: .7em .8em;
+      text-align: left;
+      color: var(--ink);
+      transition: .2s;
+      display: flex;
+      flex-direction: column;
+      gap: .4em;
+      min-height: 6.4em
+    }
+
+    .rcard:hover {
+      border-color: var(--coral-2);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 14px rgba(180, 90, 60, .16)
+    }
+
+    .rcard.on {
+      border-color: var(--coral-2);
+      background: #fff3e8;
+      box-shadow: 0 0 0 2px rgba(232, 121, 97, .2)
+    }
+
+    .rcard .top {
+      display: flex;
+      align-items: center;
+      gap: .5em
+    }
+
+    .rcard .ico {
+      width: 2.1em;
+      height: 2.1em;
+      flex: none;
+      border-radius: 3px;
+      background: linear-gradient(135deg, var(--coral), #f0a98e);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-family: Georgia, serif;
+      font-size: clamp(10px, 1vw, 17px)
+    }
+
+    .rcard .name {
+      font-size: clamp(9px, .95vw, 15px);
+      font-weight: 600;
+      line-height: 1.3;
+      color: var(--ink)
+    }
+
+    .rcard .desc {
+      font-size: clamp(8px, .78vw, 13px);
+      color: var(--muted);
+      line-height: 1.5;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden
+    }
+
+    .rcard .foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: auto;
+      gap: .4em;
+      font-size: clamp(7px, .72vw, 12px);
+      color: var(--muted)
+    }
+
+    .rcard .tag {
+      border: 1px solid var(--line);
+      padding: .05em .5em;
+      border-radius: 10px;
+      white-space: nowrap
+    }
+
+    .rcard .go {
+      color: var(--coral-3);
+      font-size: 1.15em;
+      line-height: 1
+    }
+
+    .res-empty {
+      grid-column: 1/-1;
+      text-align: center;
+      color: var(--muted);
+      font-family: "SimSun", "Songti SC", serif;
+      letter-spacing: .1em;
+      padding: 2em 0;
+      font-size: clamp(10px, 1vw, 16px)
+    }
+
+    .res-right {
+      width: 16%;
+      display: flex;
+      flex-direction: column;
+      gap: .45em;
+      padding-bottom: 3.9em
+    }
+
+    .res-cat {
+      background: rgba(255, 250, 240, .95);
+      border: 1px solid var(--line);
+      font-size: clamp(8px, .85vw, 14px);
+      padding: .45em .6em;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: .4em;
+      color: var(--ink);
+      border-radius: 2px;
+      text-align: left
+    }
+
+    .res-cat span {
+      color: var(--coral-3);
+      opacity: .8;
+      font-variant-numeric: tabular-nums;
+      font-size: .9em
+    }
+
+    .res-cat:hover {
+      border-color: var(--coral)
+    }
+
+    .res-cat.on {
+      background: var(--coral);
+      color: #fff;
+      border-color: var(--coral-2)
+    }
+
+    .res-cat.on span {
+      color: rgba(255, 255, 255, .9)
+    }
+
+    .res-note {
+      margin-top: auto;
+      background: rgba(255, 250, 240, .95);
+      border: 1px solid var(--line);
+      padding: .7em;
+      font-size: clamp(8px, .78vw, 13px);
+      line-height: 1.6;
+      color: var(--muted)
+    }
+
+    .res-note b {
+      display: block;
+      color: var(--coral-3);
+      margin-bottom: .35em;
+      font-family: "SimSun", "Songti SC", serif;
+      font-size: 1.1em
+    }
+
+    .f-bottom {
+      position: absolute;
+      right: 3.5%;
+      bottom: 3.6%;
+      display: flex;
+      gap: .6em;
+      z-index: 5
+    }
+
+    /* ---------- 鍘嗗彶璁板綍 ---------- */
+    .log-box {
+      position: absolute;
+      left: 6%;
+      right: 6%;
+      top: 9%;
+      bottom: 8%;
+      z-index: 3;
+      background: rgba(255, 249, 238, .94);
+      border: 2px solid var(--coral-2);
+      box-shadow: var(--shadow);
+      padding: 2% 3%;
+      display: flex;
+      flex-direction: column
+    }
+
+    .log-list {
+      flex: 1;
+      overflow: auto;
+      font-size: clamp(9px, .95vw, 16px);
+      line-height: 1.8
+    }
+
+    .log-list div {
+      padding: .35em 0;
+      border-bottom: 1px dashed var(--line)
+    }
+
+    .log-list b {
+      color: var(--coral-3)
+    }
+
+    /* ---------- 娓告垙鐢婚潰 ---------- */
+    #scr-game {
+      cursor: pointer
+    }
+
+    .chapter {
+      position: absolute;
+      left: 0;
+      top: 2.5%;
+      z-index: 3;
+      height: 6.5%;
+      width: 15%;
+      background: linear-gradient(100deg, var(--coral), #ef9a80);
+      color: #fff;
+      clip-path: polygon(0 0, 100% 0, 91% 100%, 0 100%);
+      display: flex;
+      align-items: center;
+      gap: .4em;
+      padding-left: 2%;
+      font-size: clamp(10px, 1.1vw, 18px);
+      font-family: "SimSun", "Songti SC", serif;
+      letter-spacing: .06em
+    }
+
+    .chapter small {
+      display: block;
+      font-family: sans-serif;
+      font-size: .42em;
+      letter-spacing: .15em;
+      opacity: .85
+    }
+
+    .g-text {
+      position: absolute;
+      left: 18%;
+      right: 18%;
+      bottom: 14%;
+      z-index: 3;
+      color: #fff;
+      font-size: clamp(12px, 1.42vw, 24px);
+      line-height: 1.9;
+      letter-spacing: .06em;
+      text-shadow: 0 2px 4px #000, 0 0 12px rgba(0, 0, 0, .8);
+      min-height: 2.4em
+    }
+
+    .g-text .spk {
+      color: #ffe0c8;
+      margin-right: .5em
+    }
+
+    .next {
+      position: absolute;
+      right: 18%;
+      bottom: 15%;
+      color: #fff;
+      animation: blink 1.4s infinite;
+      font-size: clamp(10px, 1vw, 17px)
+    }
+
+    @keyframes blink {
+      50% {
+        opacity: .12
+      }
+    }
+
+    .quick {
+      position: absolute;
+      left: 50%;
+      bottom: 1.2%;
+      transform: translateX(-50%);
+      z-index: 4;
+      display: flex;
+      align-items: center;
+      gap: .25em;
+      padding: .3em .7em;
+      border-radius: 16px;
+      background: rgba(24, 18, 24, .42);
+      transition: opacity .3s
+    }
+
+    #scr-game.idle .quick {
+      opacity: 0;
+      pointer-events: none
+    }
+
+    .quick button {
+      border: 0;
+      background: transparent;
+      color: rgba(255, 240, 224, .9);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 2.9em;
+      padding: .15em .2em;
+      border-radius: 4px;
+      font-size: clamp(7px, .66vw, 11px);
+      line-height: 1.25
+    }
+
+    .quick button span {
+      font-size: 1.55em;
+      line-height: 1
+    }
+
+    .quick button:hover {
+      background: rgba(232, 121, 97, .55);
+      color: #fff
+    }
+
+    .auto-tag {
+      position: absolute;
+      left: 50%;
+      bottom: 10%;
+      transform: translateX(-50%);
+      z-index: 3;
+      color: #fff;
+      font-size: clamp(8px, .72vw, 12px);
+      letter-spacing: .15em;
+      text-shadow: 0 1px 3px #000;
+      opacity: 0;
+      transition: .3s
+    }
+
+    .auto-tag.on {
+      opacity: 1
+    }
+
+    .choices {
+      position: absolute;
+      left: 50%;
+      top: 52%;
+      transform: translate(-50%, -50%);
+      z-index: 6;
+      display: none;
+      flex-direction: column;
+      gap: .6em;
+      width: 42%
+    }
+
+    .choices.on {
+      display: flex
+    }
+
+    .choices button {
+      border: 1px solid var(--coral-2);
+      background: rgba(255, 250, 240, .94);
+      color: #5c4033;
+      padding: .7em 1em;
+      border-radius: 22px;
+      font-size: clamp(10px, 1.05vw, 17px);
+      box-shadow: var(--shadow)
+    }
+
+    .choices button:hover {
+      background: var(--coral);
+      color: #fff
+    }
+
+    /* ---------- 璁垮璁℃暟鍣紙涓婚〉鍙充笂瑙掞紝浠垮師鐗堣瑷€鎸夐挳妗嗭級 ---------- */
+    .visits {
+      position: absolute;
+      right: 2.4%;
+      top: 5%;
+      z-index: 5;
+      text-align: center;
+      min-width: 12em;
+      padding: .95em 1.15em .6em;
+      background: linear-gradient(180deg, #fffaf2 0%, #fbe8da 100%);
+      border: 3px solid #a4503a;
+      border-radius: 9px;
+      box-shadow: 0 0 0 1px #e7c4ad, inset 0 0 0 1px rgba(255, 255, 255, .92), 0 4px 14px rgba(60, 26, 20, .2)
+    }
+
+    .visits::before {
+      content: "";
+      position: absolute;
+      inset: 4px;
+      border: 1px solid #d09a78;
+      border-radius: 4px;
+      pointer-events: none
+    }
+
+    .visits .rv {
+      position: absolute;
+      width: 5px;
+      height: 5px;
+      background: #a4503a;
+      border-radius: 1px;
+      z-index: 2
+    }
+
+    .visits .rv.tl {
+      left: 7px;
+      top: 7px
+    }
+
+    .visits .rv.tr {
+      right: 7px;
+      top: 7px
+    }
+
+    .visits .rv.bl {
+      left: 7px;
+      bottom: 7px
+    }
+
+    .visits .rv.br {
+      right: 7px;
+      bottom: 7px
+    }
+
+    .visits .v-label {
+      position: absolute;
+      top: -.92em;
+      left: 1.1em;
+      z-index: 3;
+      background: #fffaf2;
+      border: 1px solid #a4503a;
+      border-radius: 2px;
+      padding: 0 .55em;
+      line-height: 1.55;
+      font-family: "SimSun", "Songti SC", serif;
+      font-size: clamp(8px, .72vw, 12px);
+      letter-spacing: .1em;
+      color: #a4503a;
+      white-space: nowrap
+    }
+
+    .visits .v-digits {
+      display: flex;
+      gap: .12em;
+      justify-content: center
+    }
+
+    .visits .vd {
+      width: 1.02em;
+      height: 1.4em;
+      display: grid;
+      place-items: center;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(19px, 2vw, 33px);
+      font-variant-numeric: tabular-nums;
+      color: #a4503a;
+      background: linear-gradient(180deg, #fffdf8, #f6e2d1);
+      border: 1px solid #d9a888;
+      border-radius: 2px;
+      box-shadow: inset 0 1px 0 #fff;
+      position: relative;
+      animation: vflip .5s both
+    }
+
+    .visits .vd:after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      height: 1px;
+      background: rgba(164, 80, 58, .2)
+    }
+
+    @keyframes vflip {
+      from {
+        transform: rotateX(-80deg);
+        opacity: .2
+      }
+
+      to {
+        transform: rotateX(0);
+        opacity: 1
+      }
+    }
+
+    .visits .v-sub {
+      font-size: clamp(7px, .65vw, 11px);
+      color: #a98068;
+      letter-spacing: .08em;
+      margin-top: .4em;
+      font-style: italic
+    }
+
+    /* ---------- 閫氱敤锛氭爣绛?/ 鎼滅储 / 鍒嗛〉 ---------- */
+    .tag-chip {
+      display: inline-block;
+      border: 1px solid var(--coral-2);
+      background: #fff3e8;
+      color: var(--coral-3);
+      border-radius: 10px;
+      padding: .05em .55em;
+      font-size: clamp(7px, .7vw, 12px);
+      line-height: 1.5;
+      white-space: nowrap;
+      margin: 0 .25em .25em 0
+    }
+
+    button.tag-chip {
+      cursor: pointer;
+      transition: .18s
+    }
+
+    button.tag-chip:hover {
+      background: var(--coral-2);
+      color: #fff
+    }
+
+    .slot .info .tags {
+      color: var(--coral-3);
+      opacity: .85
+    }
+
+    .r-tags {
+      margin: -.35em 0 1.1em
+    }
+
+    .paper-tags {
+      margin: 0 0 1.15em;
+      text-align: center
+    }
+
+    .list-search {
+      flex: none;
+      margin: 0 0 .55em;
+      display: flex;
+      align-items: center;
+      gap: .6em
+    }
+
+    .list-search input {
+      flex: 1;
+      min-width: 0;
+      border: 1px solid var(--line);
+      background: #fffdf8;
+      color: var(--ink);
+      padding: .45em .75em;
+      border-radius: 2px;
+      font-size: clamp(9px, .9vw, 15px);
+      outline: none
+    }
+
+    .list-search input:focus {
+      border-color: var(--coral-2);
+      box-shadow: 0 0 0 2px rgba(232, 121, 97, .18)
+    }
+
+    .list-search input::placeholder {
+      color: var(--muted)
+    }
+
+    .list-count {
+      font-size: clamp(8px, .78vw, 13px);
+      color: var(--muted);
+      white-space: nowrap
+    }
+
+    .list-count b,
+    .main-head .hint b {
+      color: var(--coral-3);
+      font-weight: 600
+    }
+
+    .pager {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: .3em;
+      flex: none;
+      flex-wrap: wrap;
+      padding: .5em 0 0;
+      margin-top: .3em;
+      border-top: 1px dashed var(--line)
+    }
+
+    .pager button {
+      border: 1px solid var(--line);
+      background: #fffdf8;
+      color: var(--coral-3);
+      min-width: 2em;
+      padding: .22em .55em;
+      border-radius: 2px;
+      font-size: clamp(8px, .8vw, 13px);
+      line-height: 1.4
+    }
+
+    .pager button:hover:not(:disabled) {
+      border-color: var(--coral-2);
+      background: #fff3e8
+    }
+
+    .pager button.on {
+      background: var(--coral-2);
+      color: #fff;
+      border-color: var(--coral-2)
+    }
+
+    .pager button:disabled {
+      opacity: .38;
+      cursor: default
+    }
+
+    .pager .pg-ell {
+      color: var(--muted);
+      font-size: clamp(8px, .8vw, 13px);
+      padding: 0 .1em
+    }
+
+    .pager .pg-info {
+      font-size: clamp(8px, .75vw, 12px);
+      color: var(--muted);
+      margin-left: .45em;
+      white-space: nowrap
+    }
+
+    .cmt .pager {
+      margin-top: .75em;
+      padding-top: .5em
+    }
+
+    /* ---------- 璇勮 / 鐣欒█锛堟枃绔犮€佽鏂囥€佺暀瑷€鏉垮叡鐢紝鏀寔鏍戠姸鍥炲锛?---------- */
+    .cmt {
+      margin-top: 1.7em;
+      border-top: 1px solid var(--line);
+      padding-top: 1em;
+      font-family: "Microsoft YaHei", "PingFang SC", sans-serif
+    }
+
+    .cmt-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: .7em
+    }
+
+    .cmt-head b {
+      font-family: "SimSun", "Songti SC", serif;
+      font-size: clamp(12px, 1.2vw, 20px);
+      color: var(--coral-3);
+      font-weight: 600
+    }
+
+    .cmt-count {
+      font-size: clamp(8px, .78vw, 13px);
+      color: var(--muted)
+    }
+
+    .cmt-list {
+      display: flex;
+      flex-direction: column;
+      gap: .55em
+    }
+
+    .cmt-empty {
+      font-family: "SimSun", "Songti SC", serif;
+      color: var(--muted);
+      font-size: clamp(10px, 1vw, 16px);
+      padding: 1.3em 0;
+      text-align: center;
+      letter-spacing: .06em
+    }
+
+    .cmt-node {
+      position: relative
+    }
+
+    .cmt-item {
+      border: 1px solid var(--line);
+      background: #fffdf8;
+      border-radius: 3px;
+      padding: .6em .8em;
+      position: relative
+    }
+
+    .cmt-node.is-reply>.cmt-item {
+      background: #fffaf2;
+      border-color: #e7d0b3
+    }
+
+    .cmt-node.flash>.cmt-item {
+      animation: cmtFlash 1.6s ease-out
+    }
+
+    @keyframes cmtFlash {
+      0% {
+        box-shadow: 0 0 0 2px rgba(232, 121, 97, .35);
+        background: #ffece0
+      }
+
+      100% {
+        box-shadow: 0 0 0 0 rgba(232, 121, 97, 0)
+      }
+    }
+
+    .ci-top {
+      display: flex;
+      align-items: center;
+      gap: .5em;
+      margin-bottom: .35em;
+      flex-wrap: wrap
+    }
+
+    .ci-av {
+      width: 1.75em;
+      height: 1.75em;
+      flex: none;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--coral), #f0a98e);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-family: Georgia, serif;
+      font-size: clamp(9px, .85vw, 14px)
+    }
+
+    .cmt-node.is-reply>.cmt-item .ci-av {
+      background: linear-gradient(135deg, #e9ab90, #f4cdb6)
+    }
+
+    .ci-name {
+      font-size: clamp(9px, .88vw, 15px);
+      color: var(--coral-3);
+      font-weight: 600
+    }
+
+    .ci-inreply {
+      font-size: clamp(7px, .68vw, 12px);
+      color: var(--muted);
+      border: 1px dashed var(--line);
+      border-radius: 9px;
+      padding: 0 .45em;
+      white-space: nowrap
+    }
+
+    .ci-time {
+      font-size: clamp(7px, .7vw, 12px);
+      color: var(--muted);
+      margin-left: auto;
+      margin-right: 1.5em
+    }
+
+    .ci-txt {
+      font-size: clamp(9px, .9vw, 15px);
+      line-height: 1.7;
+      color: var(--ink);
+      white-space: pre-wrap;
+      word-break: break-word
+    }
+
+    .ci-foot {
+      display: flex;
+      align-items: center;
+      gap: .8em;
+      margin-top: .45em;
+      padding-top: .35em;
+      border-top: 1px dashed rgba(217, 194, 164, .6)
+    }
+
+    .ci-reply,
+    .ci-toggle {
+      border: 0;
+      background: transparent;
+      padding: 0;
+      line-height: 1.5;
+      font-size: clamp(7px, .72vw, 12px)
+    }
+
+    .ci-reply {
+      color: var(--coral-3)
+    }
+
+    .ci-toggle {
+      margin-left: auto;
+      color: var(--muted)
+    }
+
+    .ci-reply:hover,
+    .ci-toggle:hover {
+      text-decoration: underline
+    }
+
+    .ci-del {
+      position: absolute;
+      right: .45em;
+      top: .4em;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: clamp(11px, 1vw, 17px);
+      line-height: 1;
+      opacity: .65;
+      transition: .2s
+    }
+
+    .cmt-item:hover .ci-del {
+      opacity: 1
+    }
+
+    .ci-del:hover {
+      color: var(--coral-3)
+    }
+
+    .cmt-children {
+      margin: .5em 0 .1em 1.05em;
+      padding-left: .85em;
+      border-left: 2px solid rgba(212, 92, 72, .48);
+      display: flex;
+      flex-direction: column;
+      gap: .45em
+    }
+
+    .cmt-children.collapsed {
+      display: none
+    }
+
+    .cmt-children>.cmt-node:before {
+      content: "";
+      position: absolute;
+      left: -.85em;
+      top: 1.05em;
+      width: .7em;
+      height: 1px;
+      background: rgba(212, 92, 72, .48)
+    }
+
+    .cmt-children .cmt-children {
+      margin-left: .55em;
+      padding-left: .55em
+    }
+
+    .cmt-children .cmt-children .cmt-children {
+      margin-left: .3em;
+      padding-left: .4em
+    }
+
+    .cmt-form,
+    .cmt-replyform {
+      margin-top: .9em;
+      display: flex;
+      flex-direction: column;
+      gap: .5em
+    }
+
+    .cmt-line {
+      display: flex;
+      align-items: center;
+      gap: .7em
+    }
+
+    .cmt-name,
+    .cmt-text {
+      border: 1px solid var(--line);
+      background: #fffdf8;
+      color: var(--ink);
+      border-radius: 2px;
+      padding: .45em .7em;
+      font-size: clamp(9px, .9vw, 15px);
+      outline: none
+    }
+
+    .cmt-name {
+      width: 38%;
+      min-width: 8em
+    }
+
+    .cmt-text {
+      width: 100%;
+      resize: vertical;
+      min-height: 3.4em;
+      max-height: 9em;
+      line-height: 1.6
+    }
+
+    .cmt-name:focus,
+    .cmt-text:focus {
+      border-color: var(--coral-2);
+      box-shadow: 0 0 0 2px rgba(232, 121, 97, .18)
+    }
+
+    .cmt-name::placeholder,
+    .cmt-text::placeholder {
+      color: var(--muted)
+    }
+
+    .cmt-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: .5em
+    }
+
+    .cmt-replyform {
+      margin: .55em 0 .2em;
+      padding: .6em .7em;
+      border: 1px dashed var(--coral-2);
+      border-radius: 3px;
+      background: rgba(255, 243, 232, .7)
+    }
+
+    .rf-head {
+      display: flex;
+      align-items: center;
+      gap: .4em;
+      font-size: clamp(8px, .78vw, 13px);
+      color: var(--muted)
+    }
+
+    .rf-head b {
+      color: var(--coral-3)
+    }
+
+    .rf-cancel {
+      margin-left: auto;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 1.15em;
+      line-height: 1
+    }
+
+    .rf-cancel:hover {
+      color: var(--coral-3)
+    }
+
+    .cmt-replyform .cmt-text {
+      min-height: 2.8em
+    }
+
+    .cmt.gb .cmt-replyform {
+      flex: none
+    }
+
+    .paper .cmt {
+      margin-top: 1.8em;
+      padding-top: 1.1em;
+      border-top: 1px solid #e0d8cc
+    }
+
+    .paper .cmt-head b {
+      color: #8a4a38
+    }
+
+    /* ---------- 鐣欒█鏉?---------- */
+    .gb-side {
+      border: 1px solid var(--line);
+      background: #fffdf8;
+      border-radius: 3px;
+      padding: .7em;
+      font-size: clamp(9px, .85vw, 14px);
+      line-height: 1.7
+    }
+
+    .gb-side b {
+      display: block;
+      color: var(--coral-3);
+      font-family: "SimSun", "Songti SC", serif;
+      margin-bottom: .35em
+    }
+
+    .gb-side p {
+      margin: 0;
+      color: var(--muted)
+    }
+
+    .gb-stat {
+      margin-top: auto;
+      border: 1px solid var(--coral-2);
+      background: linear-gradient(135deg, #fff3e8, #fffdf8);
+      border-radius: 3px;
+      padding: .7em;
+      text-align: center
+    }
+
+    .gb-stat span {
+      display: block;
+      font-family: Georgia, serif;
+      font-size: clamp(20px, 2.4vw, 40px);
+      color: var(--coral-3);
+      line-height: 1.1
+    }
+
+    .gb-stat small {
+      display: block;
+      font-size: clamp(8px, .75vw, 12px);
+      color: var(--muted);
+      letter-spacing: .1em;
+      margin-top: .2em
+    }
+
+    .cmt.gb {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      margin: 0;
+      padding: 0;
+      border: 0
+    }
+
+    .cmt.gb .cmt-list {
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+      padding-right: .3em
+    }
+
+    .cmt.gb .cmt-form {
+      flex: none;
+      border-top: 1px solid var(--line);
+      padding-top: .6em;
+      margin-top: .6em
+    }
+
+    .cmt.gb .cmt-text {
+      min-height: 2.8em
+    }
+
+    /* ---------- 闃呰椤碉細Resume 鍙繚鐣欎竴涓繑鍥炴寜閽?---------- */
+    #scr-reader .foot.only-back {
+      justify-content: flex-start
+    }
+
+    #scr-reader .foot.only-back .btn {
+      min-width: 7em
+    }
+
+    /* ---------- 浠撳簱锛圙itHub锛?---------- */
+    .repo-badge {
+      border: 1px solid var(--line);
+      background: #fffdf8;
+      border-radius: 3px;
+      padding: .8em;
+      text-align: center
+    }
+
+    .repo-badge .rb-ico {
+      width: 2.8em;
+      height: 2.8em;
+      margin: 0 auto .4em;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--coral), #f0a98e);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-family: Georgia, serif;
+      font-size: clamp(15px, 1.6vw, 26px)
+    }
+
+    .repo-badge .rb-user {
+      font-family: Georgia, serif;
+      font-size: clamp(11px, 1.1vw, 18px);
+      color: var(--coral-3)
+    }
+
+    .repo-badge .rb-sub {
+      font-size: clamp(8px, .75vw, 12px);
+      color: var(--muted);
+      letter-spacing: .08em;
+      margin-top: .15em
+    }
+
+    .repo-note {
+      margin-top: auto;
+      border: 1px solid var(--line);
+      background: rgba(255, 250, 240, .95);
+      padding: .7em;
+      font-size: clamp(8px, .78vw, 13px);
+      line-height: 1.6;
+      color: var(--muted)
+    }
+
+    .repo-note b {
+      display: block;
+      color: var(--coral-3);
+      font-family: "SimSun", "Songti SC", serif;
+      margin-bottom: .3em
+    }
+
+    .repo-list {
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: .7em;
+      align-content: start;
+      padding-right: .3em
+    }
+
+    .repo-card {
+      border: 1px solid var(--line);
+      background: #fffdf8;
+      border-radius: 3px;
+      padding: .75em .9em;
+      display: flex;
+      flex-direction: column;
+      gap: .4em;
+      text-align: left;
+      color: var(--ink);
+      transition: .2s
+    }
+
+    .repo-card:hover {
+      border-color: var(--coral-2);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 14px rgba(180, 90, 60, .16)
+    }
+
+    .repo-card .rn {
+      font-size: clamp(10px, 1.05vw, 17px);
+      color: var(--coral-3);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: .4em
+    }
+
+    .repo-card .rn .go {
+      margin-left: auto;
+      font-weight: 400;
+      color: var(--muted)
+    }
+
+    .repo-card .rd {
+      font-size: clamp(8px, .82vw, 14px);
+      color: var(--ink);
+      line-height: 1.55;
+      flex: 1
+    }
+
+    .repo-card .rm {
+      display: flex;
+      gap: .5em;
+      align-items: center;
+      flex-wrap: wrap;
+      font-size: clamp(7px, .72vw, 12px);
+      color: var(--muted)
+    }
+
+    .repo-card .lang {
+      display: inline-flex;
+      align-items: center;
+      gap: .3em
+    }
+
+    .repo-card .dot {
+      width: .65em;
+      height: .65em;
+      border-radius: 50%;
+      background: var(--coral)
+    }
+
+    .repo-card .tag {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: .05em .5em
+    }
+  </style>
+</head>
+
+<body>
+  <div class="game" id="game" tabindex="0" aria-label="鍗冩亱涓囪姳瀹屾暣鐣岄潰澶嶅埢">
+
+    <!-- 鏍囬 -->
+    <section class="screen on" id="scr-title">
+      <img class="bg" src="../../public/assets/background.png" alt="">
+      <div class="wash"></div>
+      <div class="visits" id="visits" title="Visitor count stored in this browser">
+        <i class="rv tl"></i><i class="rv tr"></i><i class="rv bl"></i><i class="rv br"></i>
+        <div class="v-label">Visitors</div>
+        <div class="v-digits" id="vDigits"></div>
+        <div class="v-sub">welcome, and take your time</div>
+      </div>
+      <div class="selbar" id="selbar"></div>
+      <nav class="title-menu" id="titleMenu" aria-label="鏍囬鑿滃崟">
+        <button class="mi on" data-act="new" type="button"><span class="ico"><svg viewBox="0 0 24 24"
+              aria-hidden="true">
+              <rect x="3" y="4" width="18" height="16" rx="2" />
+              <circle cx="9" cy="10" r="2.1" />
+              <path d="M5.6 16.4c.7-1.7 2-2.6 3.4-2.6s2.7.9 3.4 2.6" />
+              <path d="M15 9h4M15 12h4M15 15h3" />
+            </svg></span><span class="cn">Profile</span></button>
+        <button class="mi" data-act="repo" type="button"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M8.2 7L3.5 12l4.7 5M15.8 7l4.7 5-4.7 5M13.6 4.2l-3.2 15.6" />
+            </svg></span><span class="cn">Repository</span></button>
+        <button class="mi" data-act="save" type="button"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="16" rx="1.6" />
+              <path d="M6.5 8h5v5h-5z" />
+              <path d="M14 8h3.5M14 11h3.5M6.5 16h11M6.5 18.4h8" />
+            </svg></span><span class="cn">Articles</span></button>
+        <button class="mi" data-act="continue" type="button"><span class="ico"><svg viewBox="0 0 24 24"
+              aria-hidden="true">
+              <path d="M12 6.4C10 5 7.5 4.5 4 5v13c3.5-.5 6 0 8 1.5 2-1.5 4.5-2 8-1.5V5c-3.5-.5-6 0-8 1.4z" />
+              <path d="M12 6.4v13" />
+            </svg></span><span class="cn">Essays</span></button>
+        <button class="mi" data-act="flow" type="button"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M9.6 14.4l4.8-4.8" />
+              <path d="M11.2 7.4l1.3-1.3a3.4 3.4 0 014.8 4.8l-2 2" />
+              <path d="M12.8 16.6l-1.3 1.3a3.4 3.4 0 01-4.8-4.8l2-2" />
+            </svg></span><span class="cn">Resources</span></button>
+        <button class="mi" data-act="guest" type="button"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20 15a2 2 0 01-2 2H9l-5 3V6a2 2 0 012-2h12a2 2 0 012 2z" />
+              <path d="M8 9h8M8 12.4h6" />
+            </svg></span><span class="cn">Guestbook</span></button>
+        <button class="mi" data-act="settings" type="button"><span class="ico"><svg viewBox="0 0 24 24"
+              aria-hidden="true">
+              <circle cx="12" cy="12" r="3.1" />
+              <path
+                d="M12 2.6v2.3M12 19.1v2.3M2.6 12h2.3M19.1 12h2.3M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6" />
+            </svg></span><span class="cn">Setting</span></button>
+      </nav>
+    </section>
+
+    <!-- 瀛樻。 / 璇绘。 -->
+    <section class="screen" id="scr-save">
+      <img class="bg" src="../../public/assets/background.png" alt="">
+      <div class="dim"></div>
+      <div class="ribbon"><span class="r-ico">鉂€</span><span><span class="r-cn" id="saveTitle">璇诲彇瀛樻。</span><br><span
+            class="r-en">DATA LOAD</span></span></div>
+      <div class="sys">
+        <div class="side">
+          <button class="tab on" data-savetab="load" type="button">璇诲彇瀛樻。</button>
+          <button class="tab" data-savetab="save" type="button">淇濆瓨杩涘害</button>
+          <button class="tab" data-act="quickload" type="button">蹇€熻鍙?/button>
+          <button class="tab" data-act="quicksave" type="button">蹇€熶繚瀛?/button>
+        </div>
+        <div class="main">
+          <div class="main-head">
+            <h3 id="saveHead">閫夋嫨瀛樻。</h3><span class="hint">鐐瑰嚮妲戒綅鎿嶄綔 路 Esc 杩斿洖</span>
+          </div>
+          <div class="slot-grid" id="slotGrid"></div>
+          <div class="pager" id="savePager"></div>
+          <div class="foot"><button class="btn" data-back type="button">杩斿洖</button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 鏂囩珷鍒楄〃锛堝搴斾富椤?Articles锛屾部鐢ㄥ瓨妗ｇ晫闈㈡帓鐗堬級 -->
+    <section class="screen" id="scr-articles">
+      <img class="bg" src="../../public/assets/background.png" alt="">
+      <div class="dim"></div>
+      <div class="ribbon"><span class="r-ico">鉂€</span><span><span class="r-cn">Articles</span><br><span
+            class="r-en">ARTICLES</span></span></div>
+      <div class="sys">
+        <div class="side" id="artTabs">
+          <button class="tab on" data-artcat="all" type="button">All</button>
+          <button class="tab" data-artcat="recent" type="button">Recent</button>
+          <button class="tab" data-artcat="tagged" type="button">Tagged</button>
+          <button class="tab" data-artcat="search" type="button">Search</button>
+        </div>
+        <div class="main">
+          <div class="main-head">
+            <h3 id="artHead">Articles</h3><span class="hint"><b id="artCount">12 articles</b> 路 click to read 路 Esc to
+              go back</span>
+          </div>
+          <div class="list-search"><input id="artSearch" type="search"
+              placeholder="Search title, tag:design, #color鈥?(fuzzy ok)" autocomplete="off"></div>
+          <div class="slot-grid" id="articleGrid"></div>
+          <div class="pager" id="artPager"></div>
+          <div class="foot"><button class="btn" data-back type="button">Back</button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 璁烘枃鍒楄〃锛圗ssays锛屾部鐢ㄥ瓨妗ｇ晫闈㈡帓鐗堬級 -->
+    <section class="screen" id="scr-essays">
+      <img class="bg" src="../../public/assets/background.png" alt="">
+      <div class="dim"></div>
+      <div class="ribbon"><span class="r-ico">鉂€</span><span><span class="r-cn">Essays</span><br><span
+            class="r-en">ESSAYS</span></span></div>
+      <div class="sys">
+        <div class="side" id="essTabs">
+          <button class="tab on" data-esstab="all" type="button">All</button>
+          <button class="tab" data-esstab="recent" type="button">Recent</button>
+          <button class="tab" data-esstab="tagged" type="button">Tagged</button>
+          <button class="tab" data-esstab="search" type="button">Search</button>
+        </div>
+        <div class="main">
+          <div class="main-head">
+            <h3 id="essHead">Essays</h3><span class="hint"><b id="essCount">4 papers</b> 路 click to read 路 Esc to go
+              back</span>
+          </div>
+          <div class="list-search"><input id="essSearch" type="search"
+              placeholder="Search title, author, tag:3D鈥?(fuzzy ok)" autocomplete="off"></div>
+          <div class="slot-grid" id="essayGrid"></div>
+          <div class="pager" id="essPager"></div>
+          <div class="foot"><button class="btn" data-back type="button">Back</button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 璁烘枃鍙屾爮闃呰 -->
+    <section class="screen" id="scr-paper">
+      <img class="bg" src="../../public/assets/background.png" alt="">
+      <div class="dim"></div>
+      <button class="btn paper-back" data-back type="button">Back to list</button>
+      <div class="paper-wrap">
+        <article class="paper" id="paperSheet"></article>
+      </div>
+    </section>
+
+    <!-- 鍏ㄥ睆闃呰锛圓rticles / Resume 鍏辩敤锛?-->
+    <section class="screen" id="scr-reader">
+      <img class="bg" src="../../public/assets/background.png" alt="">
+      <div class="dim"></div>
+      <div class="ribbon"><span class="r-ico">鉂€</span><span><span class="r-cn" id="readCat">Reading</span><br><span
+            class="r-en" id="readCatEn">READING</span></span></div>
+      <div class="sys">
+        <div class="side">
+          <div class="r-info">
+            <div class="no" id="readNo">NO. 01</div><span class="cat" id="readTag">Design</span>
+          </div>
+          <div class="r-toc" id="readToc"></div>
+        </div>
+        <div class="main">
+          <div class="main-head">
+            <h3 id="readHead">Articles</h3><span class="hint">Esc to go back</span>
+          </div>
+          <div class="r-body" id="readBody"></div>
+          <div class="foot" id="readFoot">
+            <button class="btn" id="readBack" data-back type="button">Back to list</button>
+            <div class="r-nav" id="readNav"><button class="btn" id="readPrev" type="button">鈫?Previous</button><button
+                class="btn" id="readNext" type="button">Next 鈫?/button></div>
+          </div>
+        </div>
+        <div class="r-chibi">
+          <div class="say">Ciallo~ 鈽?/div><img src="../../public/assets/Tomotake%20Yoshino.png" alt="Tomotake Yoshino">
+        </div>
+      </div>
+    </section>
+
+    <!-- 绯荤粺璁剧疆 -->
+    <section class="screen" id="scr-settings">
+      <img class="bg" src="../../public/assets/background.png" alt="">
+      <div class="dim"></div>
+      <div class="ribbon"><span class="r-ico">鉂€</span><span><span class="r-cn">绯荤粺璁剧疆</span><br><span class="r-en">SYSTEM
+            CONFIG</span></span></div>
+      <div class="sys">
+        <div class="side" id="setTabs">
+          <button class="tab on" data-settab="sound" type="button">澹伴煶璁剧疆</button>
+          <button class="tab" data-settab="text" type="button">鏂囧瓧璁剧疆</button>
+          <button class="tab" data-settab="screen" type="button">鐢婚潰璁剧疆</button>
+          <button class="tab" data-settab="system" type="button">绯荤粺璁剧疆</button>
+        </div>
+        <div class="main">
+          <div class="main-head">
+            <h3 id="setHead">澹伴煶璁剧疆</h3><span class="hint">璁剧疆鍗虫椂鐢熸晥</span>
+          </div>
+          <div class="set-group" id="setBody"></div>
+          <div class="foot"><button class="btn" data-back type="button">杩斿洖</button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 閴磋祻 -->
+    <section class="screen" id="scr-gallery">
+      <img class="bg" src="../../public/assets/background.png" alt="">
+      <div class="dim"></div>
+      <div class="ribbon"><span class="r-ico">鉂€</span><span><span class="r-cn">閴磋祻妯″紡</span><br><span class="r-en">EXTRA
+            MODE</span></span></div>
+      <div class="sys">
+        <div class="side" id="galTabs">
+          <button class="tab on" data-galtab="cg" type="button">CG 閴磋祻</button>
+          <button class="tab" data-galtab="music" type="button">闊充箰閴磋祻</button>
+          <button class="tab" data-galtab="voice" type="button">璇煶鏀惰棌</button>
+          <button class="tab" data-galtab="recall" type="button">鍦烘櫙鍥炴兂</button>
+        </div>
+        <div class="main">
+          <div class="main-head">
+            <h3 id="galHead">CG 閴磋祻</h3><span class="hint">閫氬叧璺嚎鍚庤В閿佹洿澶氬唴瀹?/span>
+          </div>
+          <div id="galBody"></div>
+          <div class="pager" id="galPager"></div>
+          <div class="foot"><button class="btn" data-back type="button">杩斿洖</button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Resources锛堣祫婧愰摼鎺ュ簱锛?-->
+    <section class="screen" id="scr-flow">
+      <img class="bg" src="../../public/assets/background.png" alt="">
+      <div class="dim"></div>
+      <div class="ribbon"><span class="r-ico">鉂€</span><span><span class="r-cn">Resources</span><br><span
+            class="r-en">RESOURCES</span></span></div>
+      <div class="res">
+        <aside class="res-left">
+          <div class="res-cap">鉂€ Resource detail</div>
+          <div class="res-preview" id="resPreview"></div>
+          <button class="btn solid" id="resVisit" type="button">Visit link 鈫?/button>
+        </aside>
+        <div class="res-center">
+          <div class="res-head">
+            <h3 id="resHead">All resources</h3><span class="hint"><b id="resCount">12 links</b> 路 click to preview 路
+              double-click to open 路 Esc to go back</span>
+          </div>
+          <div class="res-search"><input id="resSearch" type="search"
+              placeholder="Search name, tag:design, #type鈥?(fuzzy ok)" autocomplete="off"></div>
+          <div class="res-grid" id="resGrid"></div>
+          <div class="pager" id="resPager"></div>
+        </div>
+        <aside class="res-right" id="resCats"></aside>
+      </div>
+      <div class="f-bottom"><button class="btn" id="resCopy" type="button">Copy link</button><button class="btn solid"
+          data-back type="button">Back</button></div>
+    </section>
+
+    <!-- 鐣欒█鏉匡紙Resources 鈫?Guestbook锛?-->
+    <section class="screen" id="scr-guestbook">
+      <img class="bg" src="../../public/assets/background.png" alt="">
+      <div class="dim"></div>
+      <div class="ribbon"><span class="r-ico">鉂€</span><span><span class="r-cn">Guestbook</span><br><span
+            class="r-en">LEAVE A NOTE</span></span></div>
+      <div class="sys">
+        <div class="side">
+          <div class="gb-side"><b>鉂€ A note for visitors</b>
+            <p>Say hello, leave a thought, or just sign your name. Tap the Reply link on any note to keep a little
+              thread going. Messages are saved in this browser.</p>
+          </div>
+          <div class="gb-stat"><span id="gbStat">0</span><small>notes so far</small></div>
+        </div>
+        <div class="main">
+          <div class="main-head">
+            <h3>Visitor messages</h3><span class="hint">be kind 路 Esc to go back</span>
+          </div>
+          <div class="cmt gb" data-thread="guestbook" id="gbBlock">
+            <div class="cmt-head"><b>鉂€ Messages</b><span class="cmt-count">0 notes</span></div>
+            <div class="cmt-list"></div>
+            <div class="pager" data-pg="board"></div>
+            <form class="cmt-form">
+              <div class="cmt-line"><input class="cmt-name" type="text" placeholder="Your name (optional)"
+                  maxlength="24"><span class="hint">stored locally 鉂€</span></div>
+              <textarea class="cmt-text" placeholder="Leave a note for future visitors鈥? maxlength="500"
+                required></textarea>
+              <div class="cmt-actions"><button class="btn solid" type="submit">Post message 鉁?/button></div>
+            </form>
+          </div>
+          <div class="foot"><button class="btn" data-back type="button">Back</button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 浠撳簱锛圛nformation 鈫?Repository锛?-->
+    <section class="screen" id="scr-repos">
+      <img class="bg" src="../../public/assets/background.png" alt="">
+      <div class="dim"></div>
+      <div class="ribbon"><span class="r-ico">鉂€</span><span><span class="r-cn">Repository</span><br><span
+            class="r-en">GITHUB REPOS</span></span></div>
+      <div class="sys">
+        <div class="side">
+          <div class="repo-badge">
+            <div class="rb-ico">鈱?/div>
+            <div class="rb-user" id="repoUser">@airy1236</div>
+            <div class="rb-sub">Public repositories</div>
+          </div>
+          <button class="btn solid" id="repoSync" type="button">鈫?Sync from GitHub</button>
+          <button class="btn" id="repoProfile" type="button">Open profile 鈫?/button>
+          <div class="repo-note"><b>鉂€ About this shelf</b>Click a card to open the repo on GitHub. Edit
+            <em>GITHUB_USER</em> in the script to point at your own account.</div>
+        </div>
+        <div class="main">
+          <div class="main-head">
+            <h3 id="repoHead">Repositories</h3><span class="hint" id="repoCount">6 repos</span>
+          </div>
+          <div class="repo-list" id="repoList"></div>
+          <div class="pager" id="repoPager"></div>
+          <div class="foot"><button class="btn" data-back type="button">Back</button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 鍘嗗彶璁板綍 -->
+    <section class="screen" id="scr-backlog">
+      <img class="bg" src="../../public/assets/scene-clean.jpg" alt="">
+      <div class="dim"></div>
+      <div class="ribbon"><span class="r-ico">鉂€</span><span><span class="r-cn">鍘嗗彶璁板綍</span><br><span
+            class="r-en">BACKLOG</span></span></div>
+      <div class="log-box">
+        <div class="log-list" id="logList"></div>
+        <div class="foot"><button class="btn" data-back type="button">杩斿洖</button></div>
+      </div>
+    </section>
+
+    <!-- 娓告垙鐢婚潰 -->
+    <section class="screen" id="scr-game" aria-label="娓告垙鐢婚潰">
+      <img class="bg" src="../../public/assets/scene-clean.jpg" alt="">
+      <div class="chapter"><span>鉂€</span><span>CHAPTER <span id="chapNo">1-1</span><small>THE TURNING
+            POINT</small></span></div>
+      <div class="g-text" id="gText"></div>
+      <div class="next" id="gNext">鈻?/div>
+      <div class="auto-tag" id="autoTag">AUTO VOICE</div>
+      <div class="choices" id="choices"></div>
+      <div class="quick" id="quick" aria-label="蹇嵎鍔熻兘">
+        <button type="button" data-q="lock"><span>閿?/span>閿佸畾</button>
+        <button type="button" data-q="qsave"><span>鈻?/span>蹇€熶繚瀛?/button>
+        <button type="button" data-q="qload"><span>鈻?/span>蹇€熻鍙?/button>
+        <button type="button" data-q="save"><span>瀛?/span>淇濆瓨</button>
+        <button type="button" data-q="load"><span>璇?/span>璇诲彇</button>
+        <button type="button" data-q="system"><span>鈿?/span>绯荤粺</button>
+        <button type="button" data-q="voice"><span>鈾?/span>璇煶閲嶆挱</button>
+        <button type="button" data-q="prev"><span>鈼€</span>涓婁竴涓?/button>
+        <button type="button" data-q="next"><span>鈻?/span>涓嬩竴涓?/button>
+        <button type="button" data-q="auto"><span>鑷?/span>鑷姩</button>
+        <button type="button" data-q="flow"><span>鈱?/span>Resources</button>
+        <button type="button" data-q="backlog"><span>鍙?/span>鍘嗗彶璁板綍</button>
+        <button type="button" data-q="title"><span>鈱?/span>鏍囬</button>
+      </div>
+    </section>
+
+    <div class="toast" id="toast"></div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+      var $ = function (s) { return document.querySelector(s) };
+      var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)) };
+      var game = $('#game'), toast = $('#toast');
+      var screens = { title: $('#scr-title'), save: $('#scr-save'), articles: $('#scr-articles'), reader: $('#scr-reader'), essays: $('#scr-essays'), paper: $('#scr-paper'), settings: $('#scr-settings'), gallery: $('#scr-gallery'), flow: $('#scr-flow'), backlog: $('#scr-backlog'), game: $('#scr-game'), guestbook: $('#scr-guestbook'), repos: $('#scr-repos') };
+      var current = 'title', returnTo = 'title', repoFrom = null, toastTimer = null;
+
+      function show(name) {
+        Object.keys(screens).forEach(function (k) { screens[k].classList.toggle('on', k === name) });
+        current = name; game.focus();
+      }
+      function back() {
+        var dest = returnTo || 'title', was = current;
+        if (dest === 'game') { show('game'); screens.game.classList.remove('idle') }
+        else show(dest);
+        if (was === 'repos' || was === 'guestbook') { returnTo = repoFrom || 'title'; repoFrom = null }
+        else returnTo = 'title';
+      }
+      function say(t) {
+        toast.textContent = t; toast.classList.add('show');
+        clearTimeout(toastTimer); toastTimer = setTimeout(function () { toast.classList.remove('show') }, 1700);
+      }
+
+      /* ---------- 鏍囬鑿滃崟 ---------- */
+      var menu = $$('#titleMenu .mi'), mi = 0, selbar = $('#selbar');
+      function setMenu(n) {
+        menu[mi].classList.remove('on');
+        mi = (n + menu.length) % menu.length;
+        menu[mi].classList.add('on');
+        selbar.style.top = (menu[mi].offsetTop + menu[mi].offsetParent.offsetTop) + 'px';
+        selbar.style.height = menu[mi].offsetHeight + 'px';
+      }
+      function titleAct(act) {
+        returnTo = 'title';
+        if (act === 'new') { openArticle(resumeArticle) }
+        else if (act === 'save') { renderArticles('all'); show('articles') }
+        else if (act === 'flow') { renderResCats(); renderResources(); show('flow') }
+        else if (act === 'settings') { renderSettings('sound'); show('settings') }
+        else if (act === 'continue') { renderEssays('all'); show('essays') }
+        else if (act === 'repo') { openRepos() }
+        else if (act === 'guest') { openGuestbook() }
+      }
+      menu.forEach(function (b, i) {
+        b.addEventListener('mouseenter', function () { setMenu(i) });
+        b.addEventListener('click', function () { setMenu(i); titleAct(b.dataset.act) });
+      });
+
+      /* ---------- 瀛樻。 ---------- */
+      var SKEY = 'senren_ui_slots_v1';
+      function readSlots() { try { return JSON.parse(localStorage.getItem(SKEY)) || [] } catch (e) { return [] } }
+      function writeSlots(a) { try { localStorage.setItem(SKEY, JSON.stringify(a)) } catch (e) { } }
+      var initial = [{ chapter: '1-1', label: '鏄ュ亣 路 绌楃粐', time: '2026/12/02 22:14' }];
+      var slots = readSlots().length ? readSlots() : initial;
+      var saveMode = 'load';
+      function renderSlots() {
+        $('#saveTitle').textContent = saveMode === 'save' ? '淇濆瓨杩涘害' : '璇诲彇瀛樻。';
+        $('#saveHead').textContent = saveMode === 'save' ? '閫夋嫨瑕佽鐩栫殑妲戒綅' : '閫夋嫨瀛樻。';
+        var g = $('#slotGrid'); g.innerHTML = '';
+        for (var i = 0; i < 12; i++) {
+          var d = slots[i], b = document.createElement('button');
+          b.type = 'button'; b.className = 'slot' + (d ? '' : ' empty');
+          b.innerHTML = '<div class="thumb"' + (d ? ' style="background-image:url(../../public/assets/scene-clean.jpg)"' : '') + '><span class="no">NO. ' + (i + 1 < 10 ? '0' : '') + (i + 1) + '</span></div>' +
+            '<div class="info">' + (d ? '<b>CHAPTER ' + d.chapter + '</b><span>' + d.label + '</span><small>' + d.time + '</small>' : 'NO DATA') + '</div>';
+          b.addEventListener('click', function (idx, data) {
+            return function () {
+              if (saveMode === 'save') {
+                slots[idx] = { chapter: $('#chapNo').textContent, label: '鍓ф儏杩涜涓?, time: new Date().toLocaleString('zh-CN', { hour12: false }) };
+                writeSlots(slots); renderSlots(); say('宸蹭繚瀛樺埌妲戒綅 ' + (idx + 1));
+              } else if (data) {
+                startGame(); say('宸茶鍙栧瓨妗?' + (idx + 1));
+              } else say('璇ユЫ浣嶄负绌?);
+            }
+          }(i, d));
+          g.appendChild(b);
+        }
+        renderPager($('#savePager'), 'slots', { page: 1, pages: 1, total: 12 });
+      }
+      $$('[data-savetab]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          saveMode = b.dataset.savetab;
+          $$('[data-savetab]').forEach(function (x) { x.classList.toggle('on', x === b) });
+          renderSlots();
+        })
+      });
+      function quickSave() {
+        var i = slots.findIndex(function (x) { return x });
+        if (i < 0) i = 0;
+        slots[i] = { chapter: $('#chapNo').textContent, label: '蹇€熷瓨妗?, time: new Date().toLocaleString('zh-CN', { hour12: false }) };
+        writeSlots(slots); say('蹇€熶繚瀛樺畬鎴?);
+      }
+      function quickLoad() { if (slots.some(function (x) { return x })) { startGame(); say('宸茶鍙栧揩閫熷瓨妗?) } else say('娌℃湁蹇€熷瓨妗?) }
+
+      /* ---------- 鏂囩珷鍒楄〃 ---------- */
+      var articles = [
+        {
+          no: 1, title: 'A Field Guide to Quiet Pages', cat: 'Design', date: '2026.11.18', thumb: 'g2.jpg',
+          heads: ['The Quiet Frame', 'Small Decisions', 'Before You Write'],
+          body: ['Some interfaces are built to be noticed. Others are built to get out of the way, so the words can breathe.',
+            'This guide collects small decisions 鈥?generous margins, a single accent color, a pause before motion 鈥?that make a page feel calm without feeling empty.',
+            'Replace this sample with your own writing when you are ready.']
+        },
+        {
+          no: 2, title: 'Notes on Color and Memory', cat: 'Notes', date: '2026.10.30', thumb: 'g4.jpg',
+          heads: ['Color and Memory', 'A Record of Hues'],
+          body: ['A color rarely arrives alone. It brings back a place, a season, a particular hour of the afternoon.',
+            'I have been keeping a record of the colors that linger longest, and why they stay.']
+        },
+        {
+          no: 3, title: 'Late Summer, Revisited', cat: 'Essay', date: '2026.09.12', thumb: 'g6.jpg',
+          heads: ['The Same Road', 'Finding It Changed'],
+          body: ['Every August I return to the same stretch of road, and every August it looks a little different.',
+            'This is an essay about revisiting places, and the strange comfort of finding them changed.']
+        },
+        {
+          no: 4, title: 'The Shape of an Archive', cat: 'Design', date: '2026.08.24', thumb: 'g8.jpg',
+          heads: ['An Archive Is Never Neutral', 'Structures That Grow'],
+          body: ['An archive is never neutral. The way we group things is already an argument about what matters.',
+            'Here I sketch a few structures for a personal archive that stays readable as it grows.']
+        },
+        {
+          no: 5, title: 'Reading in the Margins', cat: 'Notes', date: '2026.07.09', thumb: 'g10.jpg',
+          heads: ['Notes in Margins', 'Fragments Worth Keeping'],
+          body: ['The best notes are often the ones written in the margins, in a hurry, before the thought disappears.',
+            'A short collection of fragments saved from books and conversations.']
+        },
+        {
+          no: 6, title: 'Small Systems, Large Feelings', cat: 'Essay', date: '2026.06.21', thumb: 'g2.jpg',
+          heads: ['Tiny Systems', 'Emotional Vocabulary'],
+          body: ['A progress bar, a save slot, a small icon that lights up 鈥?tiny systems can carry surprising weight.',
+            'On the emotional vocabulary of interface design.']
+        },
+        {
+          no: 7, title: 'Against the Gradient', cat: 'Design', date: '2026.05.15', thumb: 'g4.jpg',
+          heads: ['Against Ornament', 'Knowing When to Stop'],
+          body: ['Not every surface needs a shadow, and not every button needs a glow.',
+            'A defense of flatness, restraint, and knowing when to stop adding effects.']
+        },
+        {
+          no: 8, title: 'Letters from a Slow Website', cat: 'Essay', date: '2026.04.02', thumb: 'g6.jpg',
+          heads: ['A Slower Web', 'Pacing and Silence'],
+          body: ['What if a website asked you to stay a while, rather than asking you to click?',
+            'Notes on pacing, silence, and building for attention rather than speed.']
+        },
+        {
+          no: 9, title: 'Interface as Landscape', cat: 'Design', date: '2026.03.17', thumb: 'g8.jpg',
+          heads: ['Navigation as Map', 'Borrowing from Games'],
+          body: ['Navigation can be a map. A menu can be a horizon.',
+            'Borrowing spatial thinking from games to make information feel like a place.']
+        },
+        {
+          no: 10, title: 'Collecting Fragments', cat: 'Notes', date: '2026.02.08', thumb: 'g10.jpg',
+          heads: ['Half-Finished Thoughts', 'The Value of Keeping'],
+          body: ['A notebook of half-finished thoughts, kept because they might connect later.',
+            'On the quiet value of keeping things that do not yet have a purpose.']
+        },
+        {
+          no: 11, title: 'The Long Way Around', cat: 'Essay', date: '2026.01.19', thumb: 'g2.jpg',
+          heads: ['The Direct Route', 'On Detours'],
+          body: ['Sometimes the direct route is the least memorable one.',
+            'An essay on detours, both literal and in the work we choose to do.']
+        },
+        {
+          no: 12, title: 'What the Grid Remembers', cat: 'Design', date: '2025.12.28', thumb: 'g4.jpg',
+          heads: ['A Grid Remembers', 'Layout as Thinking'],
+          body: ['A grid is a memory device. It tells you where things belong before you have decided.',
+            'Reflections on layout as a form of thinking.']
+        }
+      ];
+
+      /* ---------- 绠€鍘嗭紙璧伴槄璇婚〉锛?---------- */
+      var resumeArticle = {
+        no: 0, title: 'About airy1236', cat: 'Profile', date: '2026.12',
+        sections: [
+          {
+            h: 'Hello', paras: [
+              'Hello. I am airy1236 鈥?a developer and designer interested in the quiet intersection between interface, information, and feeling.',
+              'This site is a small experiment: a personal homepage built inside the visual language of a visual novel. Every screen you see 鈥?the menu, the article list, the reader 鈥?borrows its structure from a game I love, then swaps the content for something of my own.'
+            ]
+          },
+          {
+            h: 'What I do', paras: [
+              'I build web interfaces, write about design and technology, and occasionally conduct research on how people read and navigate information. My work tends to favor restraint: fewer elements, clearer hierarchy, and room for the content to breathe.'
+            ]
+          },
+          {
+            h: 'What is here', paras: [
+              'Articles 鈥?short notes and essays on design, color, and interfaces.',
+              'Essays 鈥?longer, paper-format write-ups with abstracts, figures, and references.',
+              'Resources 鈥?a map of the tools, libraries, and ideas that support the work.',
+              'Setting 鈥?a few small preferences, just like a real game.'
+            ]
+          },
+          {
+            h: 'Thank you', paras: [
+              'Thank you for visiting. Take your time.',
+              'Ciallo~ 鈽?
+            ]
+          }
+        ]
+      };
+
+      /* ---------- 璁烘枃锛圗ssays锛?---------- */
+      var papers = [
+        {
+          no: 1, title: 'Mining Attribute Subspaces for Efficient Fine-tuning of 3D Foundation Models',
+          authors: 'Yu Jiang<sup>1</sup>  Hanwen Jiang<sup>2</sup>  Ahmed Abdelkader<sup>3</sup>  Wen-Sheng Chu<sup>4</sup>',
+          affil: '<sup>1</sup>The University of Texas at Austin &nbsp; <sup>2</sup>Shanghai Jiao Tong University &nbsp; <sup>3</sup>Adobe Research &nbsp; <sup>4</sup>Google Research',
+          fig: 'g2.jpg', figcap: 'Figure 1. Our approach pre-computes LoRA subspaces associated with each type of 3D dataset variation in geometry, texture, camera, and lighting. These subspaces are integrated into a reduced LoRA basis for efficient fine-tuning.',
+          body: [
+            'With the emergence of 3D foundation models, there is growing interest in fine-tuning them for downstream tasks, where LoRA is the dominant fine-tuning paradigm. As 3D datasets exhibit distinct variations in texture, geometry, camera motion, and lighting, there are interesting fundamental questions: 1) Are there LoRA subspaces associated with each type of variation? 2) Are these subspaces disentangled (i.e., orthogonal to each other)? 3) How do we compute them effectively?',
+            'This paper provides answers to all these questions. We introduce a robust approach that generates synthetic datasets with controlled variations, fine-tunes a LoRA adapter on each dataset, and extracts a LoRA subspace associated with each type of variation.',
+            'Our analysis shows that these subspaces are approximately orthogonal, which allows us to compose them into a compact basis. At inference time, a single reduced adapter can be selected or interpolated according to the attributes present in the target data, avoiding the cost of maintaining a separate adapter per variation.'
+          ],
+          extra: [
+            'We evaluate our method across multi-view reconstruction and attribute-controlled generation. The reduced basis matches or exceeds full fine-tuning on each individual variation while using a fraction of the trainable parameters.',
+            'Finally, we discuss limitations: the approach assumes that variation types are known and can be synthesized independently. Joint, higher-order variations remain an open direction for future work.'
+          ]
+        },
+        {
+          no: 2, title: 'On the Geometry of Attention in Low-Resource Settings',
+          authors: 'A. Researcher<sup>1</sup>  B. Collaborator<sup>2</sup>',
+          affil: '<sup>1</sup>Institute of Interfaces &nbsp; <sup>2</sup>Laboratory for Visual Studies',
+          fig: 'g4.jpg', figcap: 'Figure 1. Attention maps under increasing context length. Distinct heads specialize in local structure while a small subset preserves global coherence.',
+          body: [
+            'Attention mechanisms scale quadratically with sequence length, yet much of the learned structure is localized. We investigate whether low-resource settings 鈥?limited data and compute 鈥?naturally encourage this locality, and what consequences it has for generalization.',
+            'Our experiments suggest that a small number of heads consistently maintain long-range dependencies, while the majority converge to local patterns. This division of labor emerges early in training and remains stable.',
+            'We propose a simple pruning strategy that removes redundant local heads at inference time, reducing cost without measurable loss on our benchmarks.'
+          ],
+          extra: [
+            'The results are consistent across three model families and two languages, though the effect is stronger in settings with smaller vocabularies.',
+            'We release our analysis code to support further study of head specialization.'
+          ]
+        },
+        {
+          no: 3, title: 'Reading as Navigation: Spatial Metaphors in Text Interfaces',
+          authors: 'M. Designer<sup>1</sup>  K. Reader<sup>1</sup>',
+          affil: '<sup>1</sup>Department of Interface Studies',
+          fig: 'g6.jpg', figcap: 'Figure 1. A comparison of linear scrolling (left) and spatial navigation (right) for long-form reading. Participants recalled structure more accurately in the spatial condition.',
+          body: [
+            'Long-form text on screens is almost universally presented as a vertical scroll. We ask whether spatial metaphors borrowed from games 鈥?maps, rooms, paths 鈥?can improve the way readers build a mental model of a document.',
+            'In a study with 48 participants, we compared a conventional scrolling interface with a spatial overview that preserved chapter relationships. Readers in the spatial condition were faster to locate previously seen passages and reported a stronger sense of structure.',
+            'These findings suggest that navigation design is not merely decorative: it shapes comprehension.'
+          ],
+          extra: [
+            'We discuss implications for personal websites, documentation systems, and digital magazines, where the reader often needs to return to earlier material.',
+            'A follow-up study will examine whether these benefits persist for texts longer than ten thousand words.'
+          ]
+        },
+        {
+          no: 4, title: 'Color as Narrative: A Case Study of Gradual Palette Recovery',
+          authors: 'Y. Aoki<sup>1</sup>',
+          affil: '<sup>1</sup>Studio for Visual Narrative',
+          fig: 'g8.jpg', figcap: 'Figure 1. Palette progression across five chapters. Each chapter introduces a single new hue rather than a full spectrum.',
+          body: [
+            'Color can carry narrative weight without a single line of dialogue. We analyze a case in which a gray world gradually regains color, one hue at a time, and examine how this sequencing shapes emotional interpretation.',
+            'Our analysis identifies three principles: introduce colors one at a time, associate each with a distinct emotional phase, and resist blending them into a full spectrum until the final moment.',
+            'We argue that restraint 鈥?not variety 鈥?is what gives color its narrative force.'
+          ],
+          extra: [
+            'We conclude with practical notes for applying these principles to interfaces, where accent colors are often overused.',
+            'The case study is based on publicly available visual material and is intended for educational analysis.'
+          ]
+        }
+      ];
+
+      /* 鏍囩锛氭寜搴忓搴斾笂闈㈢殑 articles / papers锛涗篃鍙互鐩存帴鍦ㄦ瘡鏉℃暟鎹噷鍐?tags:[...] */
+      var articleTags = [
+        ['interface', 'minimalism', 'typography'],
+        ['color', 'memory', 'notes'],
+        ['summer', 'place', 'essay'],
+        ['archive', 'structure', 'design'],
+        ['reading', 'margins', 'notes'],
+        ['interface', 'systems', 'emotion'],
+        ['flatness', 'restraint', 'design'],
+        ['pacing', 'silence', 'web'],
+        ['navigation', 'spatial', 'games'],
+        ['notebook', 'fragments', 'notes'],
+        ['detours', 'essay', 'travel'],
+        ['grid', 'layout', 'design']
+      ];
+      articles.forEach(function (a, i) { if (!a.tags) a.tags = articleTags[i] || [] });
+      var paperTags = [
+        ['3D', 'LoRA', 'fine-tuning', 'vision'],
+        ['attention', 'low-resource', 'pruning'],
+        ['reading', 'navigation', 'spatial', 'HCI'],
+        ['color', 'narrative', 'case-study']
+      ];
+      papers.forEach(function (p, i) { if (!p.tags) p.tags = paperTags[i] || [] });
+
+      /* ---------- 閫氱敤锛氭ā绯婃悳绱?/ 鏍囩 / 鍒嗛〉 ---------- */
+      function normText(s) { return String(s == null ? '' : s).toLowerCase().replace(/<[^>]+>/g, ' ').replace(/[^a-z0-9\u4e00-\u9fff]+/g, ' ').trim() }
+      function subSeq(w, q) { var i = 0, j = 0; if (q.length < 2 || w.length > q.length + 3) return false; while (i < w.length && j < q.length) { if (w[i] === q[j]) j++; i++ } return j === q.length }
+      function editLe1(a, b) {
+        if (Math.abs(a.length - b.length) > 1 || a.length < 4) return false;
+        var i = 0, j = 0, d = 0;
+        while (i < a.length && j < b.length) {
+          if (a[i] === b[j]) { i++; j++; continue }
+          if (++d > 1) return false;
+          if (a.length > b.length) i++; else if (a.length < b.length) j++; else { i++; j++ }
+        }
+        return true;
+      }
+      function fuzzyHit(hay, q) {
+        var h = normText(hay), qq = normText(q);
+        if (!qq) return true;
+        if (h.indexOf(qq) >= 0) return true;
+        var hs = h.replace(/\s+/g, ''), qs = qq.replace(/\s+/g, '');
+        if (qs.length >= 5 && hs.indexOf(qs) >= 0) return true;
+        var words = h.split(/\s+/).filter(Boolean), qt = qq.split(/\s+/).filter(Boolean);
+        return qt.every(function (t) {
+          return words.some(function (w) { return w.indexOf(t) >= 0 || subSeq(w, t) || editLe1(w, t) });
+        });
+      }
+      function itemTags(x) { return x.tags || (x.tag ? [x.tag] : []) || [] }
+      function tagQuery(q) { var m = /^\s*(?:tag:|#)\s*(.+)$/i.exec(q || ''); return m ? m[1].trim() : null }
+      function matchesQuery(fields, tags, q) {
+        var tq = tagQuery(q);
+        if (tq) return tags.some(function (t) { return fuzzyHit(t, tq) });
+        if (!String(q || '').trim()) return true;
+        return fuzzyHit(fields.concat(tags).join(' '), q);
+      }
+      function tagChips(tags, kind) {
+        return (tags || []).map(function (t) { return '<button type="button" class="tag-chip" data-tag="' + escHtml(t) + '" data-tagkind="' + kind + '">#' + escHtml(t) + '</button>' }).join('');
+      }
+      function paginate(list, page, size) {
+        var pages = Math.max(1, Math.ceil(list.length / size));
+        var p = Math.min(Math.max(1, page | 0 || 1), pages);
+        return { items: list.slice((p - 1) * size, p * size), page: p, pages: pages, total: list.length, size: size };
+      }
+      function pageNums(p, pages) {
+        var out = [], i;
+        if (pages <= 7) { for (i = 1; i <= pages; i++)out.push(i); return out }
+        out.push(1);
+        if (p > 4) out.push('鈥?);
+        for (i = Math.max(2, p - 2); i <= Math.min(pages - 1, p + 2); i++)out.push(i);
+        if (p < pages - 3) out.push('鈥?);
+        out.push(pages);
+        return out;
+      }
+      function renderPager(el, kind, st, unit) {
+        if (!el) return;
+        var p = st.page, pages = st.pages, h = '', baseUnit = unit || 'items', unitName = st.total === 1 ? baseUnit.replace(/s$/, '') : baseUnit;
+        h += '<button type="button" data-pg="' + kind + '" data-go="prev"' + (p <= 1 ? ' disabled' : '') + '>鈥?Prev</button>';
+        pageNums(p, pages).forEach(function (n) {
+          h += n === '鈥? ? '<span class="pg-ell">鈥?/span>' : '<button type="button" data-pg="' + kind + '" data-go="' + n + '"' + (n === p ? ' class="on"' : '') + '>' + n + '</button>';
+        });
+        h += '<button type="button" data-pg="' + kind + '" data-go="next"' + (p >= pages ? ' disabled' : '') + '>Next 鈥?/button>';
+        h += '<span class="pg-info">' + p + ' / ' + pages + ' 路 ' + st.total + ' ' + unitName + '</span>';
+        el.innerHTML = h;
+      }
+      var pg = { articles: 1, essays: 1, resources: 1, repos: 1, slots: 1, gallery: 1 };
+      var artQuery = '', essQuery = '';
+      var PAGE_ART = 12, PAGE_ESS = 12, PAGE_RES = 9, PAGE_REPO = 6, PAGE_BOARD = 5, PAGE_SLOT = 12, PAGE_GAL = 12;
+      var resumeCatFilter = 'all';
+
+      var artCat = 'all', artList = [], curArticle = null, curSections = [], tocButtons = [];
+      function filteredArticles(cat) {
+        if (cat === 'all') return articles.slice();
+        if (cat === 'recent') return articles.slice().sort(function (a, b) { return a.date < b.date ? 1 : -1 }).slice(0, 6);
+        if (cat === 'tagged') return articles.filter(function (a) { return a.cat === 'Design' || a.cat === 'Essay' });
+        if (cat === 'search') return articles.slice().sort(function (a, b) { return a.title < b.title ? -1 : 1 });
+        return articles.slice();
+      }
+      function padNo(n) { return (n < 10 ? '0' : '') + n }
+      function appendSlot(g, i, data, onClick, offset) {
+        var b = document.createElement('button'), n = (i + 1) + (offset || 0);
+        b.type = 'button'; b.className = 'slot' + (data ? '' : ' empty');
+        if (data) {
+          b.title = data.title;
+          b.innerHTML = '<div class="thumb" style="background-image:url(../../public/assets/gallery/' + data.thumb + ')"><span class="no">NO. ' + padNo(n) + '</span></div>' +
+            '<div class="info"><b>' + escHtml(data.title) + '</b><span class="tags">' + escHtml(data.kicker) + '</span><small>' + escHtml(data.meta) + '</small></div>';
+          b.addEventListener('click', onClick);
+        } else {
+          b.innerHTML = '<div class="thumb"><span class="no">NO. ' + padNo(n) + '</span></div><div class="info">NO DATA</div>';
+        }
+        g.appendChild(b);
+      }
+      function renderArticles(cat) {
+        if (cat && cat !== artCat) pg.articles = 1;
+        if (cat) artCat = cat;
+        $$('#artTabs .tab').forEach(function (x) { x.classList.toggle('on', x.dataset.artcat === artCat) });
+        $('#artHead').textContent = artCat.charAt(0).toUpperCase() + artCat.slice(1) + ' articles';
+        var base = filteredArticles(artCat);
+        artList = base.filter(function (a) { return matchesQuery([a.title, a.cat, a.date, a.body.join(' ')], itemTags(a), artQuery) });
+        var st = paginate(artList, pg.articles, PAGE_ART);
+        pg.articles = st.page;
+        var cnt = $('#artCount'); if (cnt) cnt.textContent = artList.length + (artList.length === 1 ? ' article' : ' articles');
+        var g = $('#articleGrid'); g.innerHTML = '';
+        for (var i = 0; i < PAGE_ART; i++) {
+          var a = st.items[i];
+          appendSlot(g, i, a ? { thumb: a.thumb, title: a.title, kicker: itemTags(a).map(function (t) { return '#' + t }).join(' '), meta: a.cat + ' 路 ' + a.date } : null,
+            function (item) { return function () { openArticle(item) } }(a), (st.page - 1) * PAGE_ART);
+        }
+        renderPager($('#artPager'), 'articles', st);
+      }
+      function getSections(a) {
+        if (a.sections) return a.sections;
+        var heads = a.heads || [];
+        return a.body.map(function (p, i) { return { h: heads[i] || ('Section ' + padNo(i + 1)), paras: [p] } });
+      }
+      function openArticle(a) {
+        curArticle = a;
+        curSections = getSections(a);
+        $('#readNo').textContent = 'NO. ' + padNo(a.no);
+        $('#readTag').textContent = a.cat;
+        $('#readCat').textContent = a.cat;
+        $('#readCatEn').textContent = a.cat.toUpperCase();
+        $('#readHead').textContent = 'Contents';
+        var isResume = (a === resumeArticle);
+        $('#readBody').innerHTML = '<h2>' + a.title + '</h2><div class="r-date">' + a.cat + ' 路 ' + a.date + '</div>' +
+          (isResume ? '' : '<div class="r-tags">' + tagChips(itemTags(a), 'article') + '</div>') +
+          '<div class="r-rule"></div>' +
+          curSections.map(function (s, i) {
+            return '<h3 id="sec-' + i + '">' + s.h + '</h3>' + s.paras.map(function (p) { return '<p>' + p + '</p>' }).join('');
+          }).join('') + '<div class="r-end">鉂€</div>' +
+          (isResume ? '' : cmtMarkup('article-' + a.no, { title: 'Comments', ph: 'Share a thought on this article鈥?, btn: 'Post comment 鉁? }));
+        if (!isResume) renderBoard($('#readBody .cmt'));
+        $('#readBody').scrollTop = 0;
+        var toc = $('#readToc'); toc.innerHTML = ''; tocButtons = [];
+        curSections.forEach(function (s, i) {
+          var b = document.createElement('button');
+          b.type = 'button'; b.className = i === 0 ? 'on' : '';
+          b.innerHTML = '<span class="sec">搂 ' + padNo(i + 1) + '</span>' + s.h;
+          b.addEventListener('click', function () {
+            tocButtons.forEach(function (x) { x.classList.remove('on') });
+            b.classList.add('on');
+            var el = $('#sec-' + i);
+            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          });
+          toc.appendChild(b); tocButtons.push(b);
+        });
+        var pool = artList.length ? artList : articles;
+        var idx = pool.indexOf(a);
+        $('#readBack').textContent = isResume ? 'Back' : 'Back to list';
+        $('#readFoot').classList.toggle('only-back', isResume);
+        $('#readNav').style.display = isResume ? 'none' : '';
+        $('#readPrev').disabled = isResume || idx <= 0;
+        $('#readNext').disabled = isResume || idx < 0 || idx >= pool.length - 1;
+        returnTo = isResume ? 'title' : 'articles';
+        show('reader');
+      }
+      function stepArticle(d) {
+        var pool = artList.length ? artList : articles;
+        var i = pool.indexOf(curArticle) + d;
+        if (i >= 0 && i < pool.length) openArticle(pool[i]);
+      }
+      $('#readPrev').addEventListener('click', function () { stepArticle(-1) });
+      $('#readNext').addEventListener('click', function () { stepArticle(1) });
+      $('#readBody').addEventListener('scroll', function () {
+        if (!curSections.length) return;
+        var top = this.getBoundingClientRect().top, best = 0, bestDist = Infinity;
+        curSections.forEach(function (s, i) {
+          var el = $('#sec-' + i); if (!el) return;
+          var d = Math.abs(el.getBoundingClientRect().top - top - 16);
+          if (d < bestDist) { bestDist = d; best = i }
+        });
+        tocButtons.forEach(function (b, i) { b.classList.toggle('on', i === best) });
+      });
+      $$('#artTabs .tab').forEach(function (b) {
+        b.addEventListener('click', function () {
+          pg.articles = 1; renderArticles(b.dataset.artcat);
+          if (b.dataset.artcat === 'search') $('#artSearch').focus();
+        })
+      });
+
+      /* ---------- 璁烘枃鍒楄〃涓庨槄璇?---------- */
+      function filteredPapers(cat) {
+        if (cat === 'recent') return papers.slice().reverse();
+        if (cat === 'tagged') return papers.filter(function (p) { return p.no % 2 === 1 });
+        if (cat === 'search') return papers.slice().sort(function (a, b) { return a.title < b.title ? -1 : 1 });
+        return papers.slice();
+      }
+      function shortAuthors(html) {
+        var names = html.replace(/<sup>\d+<\/sup>/g, '').replace(/\s+/g, ' ').trim().split(' ');
+        return names.slice(0, 2).join(' ') + (names.length > 2 ? ' et al.' : '');
+      }
+      function renderEssays(cat) {
+        if (cat && cat !== resumeCatFilter) pg.essays = 1;
+        if (cat) resumeCatFilter = cat;
+        $$('#essTabs .tab').forEach(function (x) { x.classList.toggle('on', x.dataset.esstab === resumeCatFilter) });
+        $('#essHead').textContent = resumeCatFilter.charAt(0).toUpperCase() + resumeCatFilter.slice(1) + ' papers';
+        var base = filteredPapers(resumeCatFilter);
+        var list = base.filter(function (p) { return matchesQuery([p.title, shortAuthors(p.authors), p.affil, p.body.join(' '), p.extra.join(' ')], itemTags(p), essQuery) });
+        var st = paginate(list, pg.essays, PAGE_ESS);
+        pg.essays = st.page;
+        var cnt = $('#essCount'); if (cnt) cnt.textContent = list.length + (list.length === 1 ? ' paper' : ' papers');
+        var g = $('#essayGrid'); g.innerHTML = '';
+        for (var i = 0; i < PAGE_ESS; i++) {
+          var p = st.items[i];
+          appendSlot(g, i, p ? { thumb: p.fig, title: p.title, kicker: itemTags(p).map(function (t) { return '#' + t }).join(' '), meta: '2026 路 ' + shortAuthors(p.authors) } : null,
+            function (item) { return function () { openPaper(item) } }(p), (st.page - 1) * PAGE_ESS);
+        }
+        renderPager($('#essPager'), 'essays', st);
+      }
+      function openPaper(p) {
+        var paras = p.body.slice(1).map(function (t) { return '<p>' + t + '</p>' }).join('') +
+          '<figure><img src="../../public/assets/gallery/' + p.fig + '" alt="Figure 1"><figcaption>' + p.figcap + '</figcaption></figure>' +
+          p.extra.map(function (t) { return '<p>' + t + '</p>' }).join('');
+        $('#paperSheet').innerHTML = '<h1>' + p.title + '</h1><div class="authors">' + p.authors + '</div><div class="affil">' + p.affil + '</div>' +
+          '<div class="paper-tags">' + tagChips(itemTags(p), 'paper') + '</div>' +
+          '<div class="cols"><h2>Abstract</h2><p class="noindent">' + p.body[0] + '</p>' + paras + '</div>' +
+          cmtMarkup('paper-' + p.no, { title: 'Comments', ph: 'Share a thought on this paper鈥?, btn: 'Post comment 鉁? });
+        renderBoard($('#paperSheet .cmt'));
+        $('#paperSheet').scrollTop = 0;
+        returnTo = 'essays';
+        show('paper');
+      }
+      $$('#essTabs .tab').forEach(function (b) {
+        b.addEventListener('click', function () {
+          pg.essays = 1; renderEssays(b.dataset.esstab);
+          if (b.dataset.esstab === 'search') $('#essSearch').focus();
+        })
+      });
+
+      /* ---------- 璁剧疆 ---------- */
+      var settingData = {
+        sound: [['闊充箰闊抽噺', 'range', 70], ['闊虫晥闊抽噺', 'range', 80], ['璇煶闊抽噺', 'range', 90], ['鑳屾櫙闊充箰', 'seg', ['鎾斁', '闈欓煶'], 0]],
+        text: [['鏂囧瓧閫熷害', 'range', 55], ['鑷姩鎾斁闂撮殧', 'range', 60], ['鏂囧瓧瀛椾綋', 'seg', ['鏄庢湞浣?, '榛戜綋'], 0], ['绔嬬粯娣″叆', 'seg', ['寮€鍚?, '鍏抽棴'], 0]],
+        screen: [['鐢婚潰浜害', 'range', 75], ['鏆楄鏁堟灉', 'seg', ['寮€鍚?, '鍏抽棴'], 0], ['绮掑瓙鏁堟灉', 'seg', ['寮€鍚?, '鍏抽棴'], 1]],
+        system: [['榧犳爣鐐瑰嚮鎺ㄨ繘', 'seg', ['寮€鍚?, '鍏抽棴'], 0], ['蹇繘宸茶鏂囨湰', 'seg', ['寮€鍚?, '鍏抽棴'], 1], ['璇煶鍚屾瀛楀箷', 'seg', ['寮€鍚?, '鍏抽棴'], 0]]
+      };
+      function renderSettings(key) {
+        $('#setHead').textContent = ({ sound: '澹伴煶璁剧疆', text: '鏂囧瓧璁剧疆', screen: '鐢婚潰璁剧疆', system: '绯荤粺璁剧疆' })[key];
+        var box = $('#setBody'); box.innerHTML = '';
+        settingData[key].forEach(function (row) {
+          var d = document.createElement('div'); d.className = 'set-row';
+          var label = document.createElement('label'); label.textContent = row[0]; d.appendChild(label);
+          if (row[1] === 'range') {
+            var r = document.createElement('input'); r.type = 'range'; r.min = 0; r.max = 100; r.value = row[2];
+            var o = document.createElement('output'); o.textContent = row[2];
+            r.addEventListener('input', function () { o.textContent = r.value }); d.appendChild(r); d.appendChild(o);
+          } else {
+            var seg = document.createElement('div'); seg.className = 'seg';
+            row[2].forEach(function (t, i) {
+              var b = document.createElement('button'); b.type = 'button'; b.textContent = t;
+              b.className = i === row[3] ? 'on' : '';
+              b.addEventListener('click', function () { seg.querySelectorAll('button').forEach(function (x) { x.classList.remove('on') }); b.classList.add('on') });
+              seg.appendChild(b);
+            });
+            d.appendChild(seg);
+          }
+          box.appendChild(d);
+        });
+      }
+      $$('[data-settab]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          $$('[data-settab]').forEach(function (x) { x.classList.toggle('on', x === b) });
+          renderSettings(b.dataset.settab);
+        })
+      });
+
+      /* ---------- 閴磋祻 ---------- */
+      var galleries = {
+        cg: {
+          title: 'CG 閴磋祻', html: '<div class="gal-grid">' + [2, 4, 6, 8, 10].map(function (n, i) {
+            return '<div class="gitem' + (i > 3 ? ' locked' : '') + '"><img src="../../public/assets/gallery/g' + n + '.jpg" alt=""><span>CHAPTER ' + (i + 1) + '-' + (i % 3 + 1) + '</span></div>';
+          }).join('') + '</div>'
+        },
+        music: {
+          title: '闊充箰閴磋祻', html: '<div class="music"><div class="cover"></div><div class="meta"><b>浠婃様銇</b>鍗冩亱*涓囪姳 路 鍘熷０闆?div class="bar"><i></i></div></div><div class="mctrl"><button type="button">鈼€</button><button type="button">鈻?/button><button type="button">鈻垛柖</button></div></div><div class="gal-grid">' + [4, 6, 2, 8, 10].map(function (n, i) {
+            return '<div class="gitem' + (i > 2 ? ' locked' : '') + '"><img src="../../public/assets/gallery/g' + n + '.jpg" alt=""><span>TRACK 0' + (i + 1) + '</span></div>';
+          }).join('') + '</div>'
+        },
+        voice: {
+          title: '璇煶鏀惰棌', html: '<p class="hint" style="font-size:clamp(9px,.9vw,15px)">宸叉敹钘?3 鏉¤闊筹紝鐐瑰嚮鏉＄洰鍥炴斁銆?/p><div class="gal-grid">' + [4, 6, 2, 8].map(function (n, i) {
+            return '<div class="gitem' + (i > 2 ? ' locked' : '') + '"><img src="../../public/assets/gallery/g' + n + '.jpg" alt=""><span>璇煶 ' + (i + 1) + ' 路 鑺充箖</span></div>';
+          }).join('') + '</div>'
+        },
+        recall: {
+          title: '鍦烘櫙鍥炴兂', html: '<div class="gal-grid">' + [6, 8, 10, 2, 4].map(function (n, i) {
+            return '<div class="gitem' + (i > 2 ? ' locked' : '') + '"><img src="../../public/assets/gallery/g' + n + '.jpg" alt=""><span>鍦烘櫙 ' + (i + 1) + ' 路 绌楃粐</span></div>';
+          }).join('') + '</div>'
+        }
+      };
+      function renderGallery(k) {
+        $('#galHead').textContent = galleries[k].title;
+        $('#galBody').innerHTML = galleries[k].html;
+        var n = (galleries[k].html.match(/class="gitem/g) || []).length || 1;
+        renderPager($('#galPager'), 'gallery', { page: 1, pages: 1, total: n });
+      }
+      $$('[data-galtab]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          $$('[data-galtab]').forEach(function (x) { x.classList.toggle('on', x === b) });
+          renderGallery(b.dataset.galtab);
+        })
+      });
+
+      /* ---------- Resources锛氳祫婧愰摼鎺ュ簱 ---------- */
+      var resCats = [
+        { key: 'all', label: 'All' },
+        { key: 'dev', label: 'Development' },
+        { key: 'design', label: 'Design' },
+        { key: 'type', label: 'Typography' },
+        { key: 'reading', label: 'Reading' },
+        { key: 'tools', label: 'Tools' },
+        { key: 'inspiration', label: 'Inspiration' }
+      ];
+      var resources = [
+        { name: 'MDN Web Docs', url: 'https://developer.mozilla.org/', cat: 'dev', tag: 'Reference', glyph: '鈼?, desc: 'The definitive reference for HTML, CSS and the web platform.' },
+        { name: 'GitHub', url: 'https://github.com/', cat: 'dev', tag: 'Code', glyph: '鈱?, desc: 'Where the code lives, and where ideas get versioned.' },
+        { name: 'CodePen', url: 'https://codepen.io/', cat: 'dev', tag: 'Playground', glyph: '鉁?, desc: 'A small place to try an idea before it becomes a project.' },
+        { name: 'Figma', url: 'https://www.figma.com/', cat: 'design', tag: 'Interface', glyph: '鉁?, desc: 'A shared canvas for interfaces, prototypes and design systems.' },
+        { name: 'Unsplash', url: 'https://unsplash.com/', cat: 'design', tag: 'Photography', glyph: '鉂?, desc: 'Quiet, generous photography for placeholders and moodboards.' },
+        { name: 'Google Fonts', url: 'https://fonts.google.com/', cat: 'type', tag: 'Typefaces', glyph: 'A', desc: 'A library of open typefaces, ready to serve on the web.' },
+        { name: 'Type Scale', url: 'https://typescale.com/', cat: 'type', tag: 'Scale', glyph: '鈼?, desc: 'A quick way to find a harmonious rhythm for headings and body text.' },
+        { name: 'A List Apart', url: 'https://alistapart.com/', cat: 'reading', tag: 'Articles', glyph: '鈻?, desc: 'Long-form writing about standards, craft and the people behind the web.' },
+        { name: 'Smashing Magazine', url: 'https://www.smashingmagazine.com/', cat: 'reading', tag: 'Articles', glyph: '鈼?, desc: 'Practical essays on design, front-end and accessibility.' },
+        { name: 'Coolors', url: 'https://coolors.co/', cat: 'tools', tag: 'Palette', glyph: '鉁?, desc: 'A fast palette generator for when the colors are not cooperating.' },
+        { name: 'Can I Use', url: 'https://caniuse.com/', cat: 'tools', tag: 'Compatibility', glyph: '鈼?, desc: 'Browser support tables, checked before shipping anything new.' },
+        { name: 'Dribbble', url: 'https://dribbble.com/', cat: 'inspiration', tag: 'Gallery', glyph: '鉂€', desc: 'A gallery of small visual ideas worth keeping in a corner of the mind.' }
+      ];
+      resources.forEach(function (r) { if (!r.tags) r.tags = r.tag ? [r.tag] : [] });
+      var resCat = 'all', resQuery = '', resCurrent = null;
+      function resHost(u) { return u.replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/$/, '') }
+      function resFiltered() {
+        var q = resQuery.trim();
+        return resources.filter(function (r) {
+          if (resCat !== 'all' && r.cat !== resCat) return false;
+          return matchesQuery([r.name, r.desc, resHost(r.url), r.cat], itemTags(r), q);
+        });
+      }
+      function renderResCats() {
+        var box = $('#resCats'); box.innerHTML = '';
+        resCats.forEach(function (c) {
+          var n = c.key === 'all' ? resources.length : resources.filter(function (r) { return r.cat === c.key }).length;
+          var b = document.createElement('button');
+          b.type = 'button'; b.className = 'res-cat' + (c.key === resCat ? ' on' : '');
+          b.innerHTML = c.label + '<span>' + padNo(n) + '</span>';
+          b.addEventListener('click', function () { resCat = c.key; pg.resources = 1; renderResCats(); renderResources() });
+          box.appendChild(b);
+        });
+        var note = document.createElement('div'); note.className = 'res-note';
+        note.innerHTML = '<b>鉂€ About this shelf</b>A small shelf of links I return to. Select a card to preview, then open it in a new tab.';
+        box.appendChild(note);
+      }
+      function renderResPreview() {
+        var r = resCurrent, box = $('#resPreview');
+        $('#resVisit').disabled = !r;
+        if (!r) { box.innerHTML = '<p>Select a card to see its details here.</p>'; return }
+        box.innerHTML = '<div class="pv-ico">' + r.glyph + '</div>' +
+          '<h4>' + r.name + '</h4><span class="pv-tag">' + r.tag + '</span>' +
+          '<div class="pv-rule"></div><p>' + r.desc + '</p>' +
+          '<div class="pv-url">' + resHost(r.url) + '</div>';
+      }
+      function renderResources() {
+        var c = resCats.filter(function (x) { return x.key === resCat })[0];
+        $('#resHead').textContent = resCat === 'all' ? 'All resources' : (c ? c.label : 'Resources');
+        var list = resFiltered(), g = $('#resGrid'); g.innerHTML = '';
+        $('#resCount').textContent = list.length + (list.length === 1 ? ' link' : ' links');
+        var st = paginate(list, pg.resources, PAGE_RES);
+        pg.resources = st.page;
+        if (!list.length) {
+          g.innerHTML = '<div class="res-empty">No resources found 鉂€</div>';
+          resCurrent = null; renderResPreview(); renderPager($('#resPager'), 'resources', st); return
+        }
+        if (st.items.indexOf(resCurrent) < 0) resCurrent = st.items[0];
+        st.items.forEach(function (r) {
+          var b = document.createElement('button');
+          b.type = 'button'; b.className = 'rcard' + (r === resCurrent ? ' on' : '');
+          b.innerHTML = '<div class="top"><span class="ico">' + r.glyph + '</span><span class="name">' + r.name + '</span></div>' +
+            '<div class="desc">' + r.desc + '</div>' +
+            '<div class="foot"><span class="tag">' + r.tag + '</span><span class="go">鈫?/span></div>';
+          b.addEventListener('click', function () {
+            resCurrent = r;
+            $$('.rcard').forEach(function (x) { x.classList.remove('on') });
+            b.classList.add('on'); renderResPreview();
+          });
+          b.addEventListener('dblclick', function () { window.open(r.url, '_blank', 'noopener') });
+          g.appendChild(b);
+        });
+        renderPager($('#resPager'), 'resources', st);
+        renderResPreview();
+      }
+      $('#resVisit').addEventListener('click', function () { if (resCurrent) window.open(resCurrent.url, '_blank', 'noopener') });
+      $('#resCopy').addEventListener('click', function () {
+        if (!resCurrent) { say('Select a resource first'); return }
+        var t = resCurrent.url;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(t).then(function () { say('Link copied') }, function () { say(t) });
+        } else say(t);
+      });
+      $('#resSearch').addEventListener('input', function () { resQuery = this.value; pg.resources = 1; renderResources() });
+      $('#artSearch').addEventListener('input', function () { artQuery = this.value; pg.articles = 1; renderArticles() });
+      $('#essSearch').addEventListener('input', function () { essQuery = this.value; pg.essays = 1; renderEssays() });
+
+      /* ---------- 璁垮璁℃暟鍣紙鏈湴鎸夋祻瑙堝櫒绱锛?---------- */
+      function bumpVisits() {
+        var k = 'senren_visits_v1', n = 1;
+        try { var v = parseInt(localStorage.getItem(k) || '0', 10); n = (isNaN(v) ? 0 : v) + 1; localStorage.setItem(k, String(n)) } catch (e) { }
+        var s = String(n); while (s.length < 6) s = '0' + s;
+        var box = $('#vDigits'); if (!box) return;
+        box.innerHTML = '';
+        s.split('').forEach(function (d, i) {
+          var e = document.createElement('span'); e.className = 'vd';
+          e.style.animationDelay = (i * .06) + 's'; e.textContent = d; box.appendChild(e);
+        });
+      }
+
+      /* ---------- 璇勮 / 鐣欒█锛氱粺涓€鏈湴瀛樺偍 + 鏍戠姸鍥炲 ---------- */
+      /* 鏁版嵁缁撴瀯锛氭墎骞虫暟缁勶紝姣忔潯 {id,name,text,time,parentId,replyTo}锛?         鏃?parentId锛堟垨鐖跺凡涓嶅瓨鍦級瑙嗕负椤跺眰锛涢《灞傛寜鏃堕棿鍊掑簭鍒嗛〉锛屽洖澶嶆寜鏃堕棿姝ｅ簭宓屽灞曠ず銆?*/
+      var BKEY = 'senren_board_v1';
+      var MAX_REPLY_DEPTH = 5;
+      function boardRead() { try { return JSON.parse(localStorage.getItem(BKEY)) || {} } catch (e) { return {} } }
+      function boardWrite(o) { try { localStorage.setItem(BKEY, JSON.stringify(o)) } catch (e) { } }
+      function escHtml(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] }) }
+      function fmtTime(ts) { var d = new Date(ts); function p(n) { return (n < 10 ? '0' : '') + n } return d.getFullYear() + '.' + p(d.getMonth() + 1) + '.' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()) }
+      function cmtMarkup(thread, opt) {
+        opt = opt || {};
+        return '<div class="cmt" data-thread="' + thread + '" data-page="1" data-pages="1">' +
+          '<div class="cmt-head"><b>鉂€ ' + (opt.title || 'Comments') + '</b><span class="cmt-count">0 notes</span></div>' +
+          '<div class="cmt-list"></div>' +
+          '<div class="pager" data-pg="board"></div>' +
+          '<form class="cmt-form">' +
+          '<div class="cmt-line"><input class="cmt-name" type="text" placeholder="Your name (optional)" maxlength="24"><span class="hint">stored locally 路 reply to any note 鉂€</span></div>' +
+          '<textarea class="cmt-text" placeholder="' + (opt.ph || 'Write a comment鈥?) + '" maxlength="500" required></textarea>' +
+          '<div class="cmt-actions"><button class="btn solid" type="submit">' + (opt.btn || 'Post comment 鉁?) + '</button></div>' +
+          '</form></div>';
+      }
+      function boardTree(t) {
+        var arr = (boardRead()[t] || []).slice(), byId = {}, kids = {}, roots = [];
+        arr.forEach(function (m) { byId[m.id] = m });
+        arr.forEach(function (m) {
+          var p = m.parentId;
+          if (p && byId[p] && p !== m.id) { (kids[p] || (kids[p] = [])).push(m) }
+          else roots.push(m);
+        });
+        roots.reverse();
+        return { all: arr, byId: byId, kids: kids, roots: roots };
+      }
+      function cmtNodes(list, depth, ctx) {
+        return list.map(function (m) { return cmtNode(m, depth, ctx) }).join('');
+      }
+      function cmtNode(m, depth, ctx) {
+        if (!m || ctx.seen[m.id]) return '';
+        ctx.seen[m.id] = 1;
+        var who = (m.name || 'Anonymous').trim() || 'Anonymous', id = escHtml(m.id);
+        var children = (ctx.kids[m.id] || []).filter(function (c) { return !ctx.seen[c.id] });
+        var head = '<div class="ci-top"><span class="ci-av">' + escHtml(who.charAt(0).toUpperCase()) + '</span>' +
+          '<span class="ci-name">' + escHtml(who) + '</span>' +
+          (m.replyTo ? '<span class="ci-inreply">鈫?' + escHtml(m.replyTo) + '</span>' : '') +
+          '<span class="ci-time">' + escHtml(m.time || '') + '</span>' +
+          '<button class="ci-del" type="button" data-del="' + id + '" title="Delete (with its replies)">脳</button></div>';
+        var foot = '<div class="ci-foot">' +
+          '<button class="ci-reply" type="button" data-reply="' + id + '" data-rname="' + escHtml(who) + '">鈫?Reply</button>' +
+          (children.length ? '<button class="ci-toggle" type="button" data-toggle="' + id + '">' +
+            (ctx.collapsed[m.id] ? '+ Show ' + children.length + ' ' + (children.length === 1 ? 'reply' : 'replies') : '鈭?Hide replies') + '</button>' : '') +
+          '</div>';
+        var node = '<div class="cmt-node' + (depth ? ' is-reply' : '') + (ctx.flash === m.id ? ' flash' : '') + '" data-id="' + id + '">' +
+          '<div class="cmt-item">' + head + '<div class="ci-txt">' + escHtml(m.text) + '</div>' + foot + '</div>' +
+          (children.length && depth < MAX_REPLY_DEPTH ? '<div class="cmt-children' + (ctx.collapsed[m.id] ? ' collapsed' : '') + '">' + cmtNodes(children, depth + 1, ctx) + '</div>' : '') +
+          '</div>';
+        if (children.length && depth >= MAX_REPLY_DEPTH) node += cmtNodes(children, depth, ctx);
+        return node;
+      }
+      function replyFormHtml(block) {
+        var id = block.dataset.replyTo; if (!id) return '';
+        var p = boardTree(block.dataset.thread).byId[id];
+        var who = p ? ((p.name || 'Anonymous').trim() || 'Anonymous') : 'this note';
+        var d = block._draft || { name: '', text: '' };
+        return '<form class="cmt-replyform" data-parent="' + escHtml(id) + '" data-rname="' + escHtml(who) + '">' +
+          '<div class="rf-head">鈫?Replying to <b>' + escHtml(who) + '</b><button class="rf-cancel" type="button" data-cancel="1" title="Cancel">脳</button></div>' +
+          '<div class="cmt-line"><input class="cmt-name" type="text" placeholder="Your name (optional)" maxlength="24" value="' + escHtml(d.name || '') + '"></div>' +
+          '<textarea class="cmt-text" placeholder="Write a reply鈥? maxlength="500" required>' + escHtml(d.text || '') + '</textarea>' +
+          '<div class="cmt-actions"><button class="btn" type="button" data-cancel="1">Cancel</button><button class="btn solid" type="submit">Post reply 鉁?/button></div>' +
+          '</form>';
+      }
+      function restoreReplyForm(block, focusIt) {
+        Array.prototype.slice.call(block.querySelectorAll('.cmt-replyform')).forEach(function (f) { f.remove() });
+        if (!block.dataset.replyTo) return;
+        var node = block.querySelector('.cmt-node[data-id="' + block.dataset.replyTo + '"]');
+        if (!node) { closeReply(block); return }
+        var item = node.querySelector('.cmt-item');
+        if (item) item.insertAdjacentHTML('afterend', replyFormHtml(block));
+        if (focusIt) { var ta = node.querySelector('.cmt-replyform .cmt-text'); if (ta) ta.focus() }
+      }
+      function openReply(block, id) {
+        block.dataset.replyTo = id; block._draft = block._draft || { name: '', text: '' };
+        restoreReplyForm(block, true);
+      }
+      function closeReply(block) {
+        block.dataset.replyTo = ''; block._draft = null;
+        Array.prototype.slice.call(block.querySelectorAll('.cmt-replyform')).forEach(function (f) { f.remove() });
+      }
+      function renderBoard(block) {
+        if (!block) return;
+        var t = block.dataset.thread, tree = boardTree(t);
+        var c = block.querySelector('.cmt-count');
+        if (c) c.textContent = tree.all.length + (tree.all.length === 1 ? ' note' : ' notes') + ' 路 ' + tree.roots.length + (tree.roots.length === 1 ? ' thread' : ' threads');
+        var st = paginate(tree.roots, parseInt(block.dataset.page || '1', 10), PAGE_BOARD);
+        st.total = tree.roots.length;
+        block.dataset.page = st.page; block.dataset.pages = st.pages;
+        renderPager(block.querySelector('.pager'), 'board', st, 'threads');
+        var list = block.querySelector('.cmt-list');
+        if (!tree.roots.length) { list.innerHTML = '<div class="cmt-empty">No notes yet 鈥?leave the first one 鉂€</div>'; restoreReplyForm(block); return }
+        var ctx = { kids: tree.kids, byId: tree.byId, seen: {}, collapsed: block._collapsed || {}, flash: block.dataset.flash || '' };
+        list.innerHTML = cmtNodes(st.items, 0, ctx);
+        if (block.dataset.flash) delete block.dataset.flash;
+        restoreReplyForm(block);
+      }
+      function updateBoardCounts() {
+        var n = (boardRead()['guestbook'] || []).length;
+        var s = $('#gbStat'); if (s) s.textContent = n;
+        var g = $('#titleMenu [data-act="guest"]'); if (g) g.title = n + (n === 1 ? ' visitor note' : ' visitor notes');
+      }
+      document.addEventListener('input', function (e) {
+        if (!e.target.closest) return;
+        var f = e.target.closest('.cmt-replyform'); if (!f) return;
+        var block = f.closest('.cmt'); if (!block) return;
+        block._draft = { name: f.querySelector('.cmt-name').value, text: f.querySelector('.cmt-text').value };
+      });
+      document.addEventListener('submit', function (e) {
+        var f = e.target.closest ? e.target.closest('.cmt-form, .cmt-replyform') : null;
+        if (!f) return;
+        e.preventDefault();
+        var block = f.closest('.cmt'); if (!block) return;
+        var name = f.querySelector('.cmt-name').value.trim().slice(0, 24);
+        var text = f.querySelector('.cmt-text').value.trim().slice(0, 500);
+        if (!text) { say('Write something first 鉂€'); return }
+        var isReply = f.classList.contains('cmt-replyform');
+        var o = boardRead(), t = block.dataset.thread;
+        if (!o[t]) o[t] = [];
+        var m = { id: 'n' + Date.now() + Math.random().toString(36).slice(2, 6), name: name, text: text, time: fmtTime(Date.now()) };
+        if (isReply) { m.parentId = f.dataset.parent || ''; m.replyTo = f.dataset.rname || '' }
+        o[t].push(m); boardWrite(o);
+        if (isReply) {
+          closeReply(block);
+          if (block._collapsed && m.parentId) delete block._collapsed[m.parentId];
+          block.dataset.flash = m.id;
+          renderBoard(block);
+        } else {
+          f.querySelector('.cmt-text').value = '';
+          block.dataset.page = '1'; block.dataset.flash = m.id;
+          renderBoard(block);
+        }
+        updateBoardCounts(); say(isReply ? 'Reply posted 鉂€' : 'Posted 鈥?thank you 鉂€');
+      });
+      document.addEventListener('click', function (e) {
+        if (!e.target.closest) return;
+        var cancel = e.target.closest('.cmt-replyform [data-cancel]');
+        if (cancel) { var bc = cancel.closest('.cmt'); if (bc) { closeReply(bc); e.preventDefault() } return }
+        var rep = e.target.closest('.ci-reply');
+        if (rep) { var br = rep.closest('.cmt'); if (br) { openReply(br, rep.dataset.reply); e.preventDefault() } return }
+        var tog = e.target.closest('.ci-toggle');
+        if (tog) { var bt = tog.closest('.cmt'); if (bt) { bt._collapsed = bt._collapsed || {}; var k = tog.dataset.toggle; bt._collapsed[k] = !bt._collapsed[k]; renderBoard(bt); e.preventDefault() } return }
+        var del = e.target.closest('.ci-del');
+        if (!del) return;
+        var block = del.closest('.cmt'); if (!block) return;
+        var o = boardRead(), t = block.dataset.thread, arr = o[t] || [], gone = {}, changed = true;
+        gone[del.dataset.del] = 1;
+        while (changed) { changed = false; arr.forEach(function (m) { if (m.parentId && gone[m.parentId] && !gone[m.id]) { gone[m.id] = 1; changed = true } }) }
+        var n = Object.keys(gone).length;
+        o[t] = arr.filter(function (m) { return !gone[m.id] });
+        boardWrite(o);
+        if (block.dataset.replyTo && gone[block.dataset.replyTo]) closeReply(block);
+        if (block._collapsed) Object.keys(gone).forEach(function (k) { delete block._collapsed[k] });
+        renderBoard(block); updateBoardCounts();
+        say(n > 1 ? 'Removed with ' + (n - 1) + ' ' + (n === 2 ? 'reply' : 'replies') : 'Note removed');
+      });
+
+      /* ---------- 閫氱敤锛氬垎椤垫寜閽?/ 鏍囩鐐瑰嚮 ---------- */
+      var pagerRenderers = {
+        articles: function () { renderArticles() },
+        essays: function () { renderEssays() },
+        resources: function () { renderResources() },
+        repos: function () { renderRepos() },
+        slots: function () { renderSlots() },
+        gallery: function () { var t = document.querySelector('#galTabs .tab.on'); renderGallery(t ? t.dataset.galtab : 'cg') }
+      };
+      document.addEventListener('click', function (e) {
+        var b = e.target.closest ? e.target.closest('.pager button[data-pg]') : null;
+        if (b && !b.disabled) {
+          var kind = b.dataset.pg, go = b.dataset.go;
+          if (kind === 'board') {
+            var blk = b.closest('.cmt');
+            if (blk) {
+              var cur = parseInt(blk.dataset.page || '1', 10), pages = parseInt(blk.dataset.pages || '1', 10);
+              var np = go === 'prev' ? cur - 1 : go === 'next' ? cur + 1 : parseInt(go, 10);
+              blk.dataset.page = Math.min(Math.max(1, np || 1), pages);
+              renderBoard(blk);
+            }
+          } else {
+            var c = pg[kind] || 1;
+            var n = go === 'prev' ? c - 1 : go === 'next' ? c + 1 : parseInt(go, 10);
+            pg[kind] = Math.max(1, n || 1);
+            if (pagerRenderers[kind]) pagerRenderers[kind]();
+          }
+          e.preventDefault(); return;
+        }
+        var t = e.target.closest ? e.target.closest('.tag-chip[data-tag]') : null;
+        if (t) {
+          var k = t.dataset.tagkind, q = 'tag:' + t.dataset.tag;
+          if (k === 'article') { artQuery = q; $('#artSearch').value = q; pg.articles = 1; renderArticles(); returnTo = 'title'; show('articles') }
+          else if (k === 'paper') { essQuery = q; $('#essSearch').value = q; pg.essays = 1; renderEssays(); returnTo = 'title'; show('essays') }
+          else if (k === 'resource') { resQuery = q; $('#resSearch').value = q; pg.resources = 1; renderResources(); returnTo = 'title'; show('flow') }
+          e.preventDefault();
+        }
+      });
+      function openGuestbook() {
+        repoFrom = returnTo; returnTo = current;
+        renderBoard($('#gbBlock')); updateBoardCounts(); show('guestbook');
+      }
+
+      /* ---------- 浠撳簱锛圙itHub锛?---------- */
+      var GITHUB_USER = 'airy1236';   /* 鈫?鏀规垚浣犵殑 GitHub 鐢ㄦ埛鍚?*/
+      var repoFallback = [
+        { name: 'senren-replica', desc: 'A personal homepage rebuilt inside the visual language of a visual novel.', lang: 'HTML', stars: 128, updated: '2026.12.02' },
+        { name: 'quiet-pages', desc: 'Notes and small experiments on calm, readable web interfaces.', lang: 'CSS', stars: 64, updated: '2026.11.20' },
+        { name: 'color-memory', desc: 'A tiny tool for keeping the colors that stay with you.', lang: 'JavaScript', stars: 37, updated: '2026.10.08' },
+        { name: 'paper-layouts', desc: 'Two-column academic layouts, typeset for the screen.', lang: 'HTML', stars: 52, updated: '2026.09.14' },
+        { name: 'fragment-notes', desc: 'A place for half-finished thoughts before they disappear.', lang: 'TypeScript', stars: 21, updated: '2026.08.03' },
+        { name: 'tiny-systems', desc: 'Small interface systems with surprisingly large feelings.', lang: 'JavaScript', stars: 45, updated: '2026.06.27' }
+      ];
+      var repoData = repoFallback.slice();
+      function renderRepos() {
+        $('#repoUser').textContent = '@' + GITHUB_USER;
+        $('#repoCount').textContent = repoData.length + (repoData.length === 1 ? ' repo' : ' repos');
+        var g = $('#repoList'); g.innerHTML = '';
+        var st = paginate(repoData, pg.repos, PAGE_REPO);
+        pg.repos = st.page;
+        st.items.forEach(function (r) {
+          var url = r.url || ('https://github.com/' + GITHUB_USER + '/' + r.name);
+          var b = document.createElement('button');
+          b.type = 'button'; b.className = 'repo-card';
+          b.innerHTML = '<div class="rn">鉂€ ' + escHtml(r.name) + '<span class="go">鈫?/span></div>' +
+            '<div class="rd">' + escHtml(r.desc || 'No description yet.') + '</div>' +
+            '<div class="rm"><span class="lang"><i class="dot"></i>' + escHtml(r.lang || '鈥?) + '</span>' +
+            '<span class="tag">鈽?' + escHtml(String(r.stars || 0)) + '</span>' +
+            '<span class="tag">updated ' + escHtml(r.updated || '鈥?) + '</span></div>';
+          b.addEventListener('click', function () { window.open(url, '_blank', 'noopener') });
+          g.appendChild(b);
+        });
+        renderPager($('#repoPager'), 'repos', st);
+      }
+      function syncRepos() {
+        say('Syncing with GitHub鈥?);
+        fetch('https://api.github.com/users/' + encodeURIComponent(GITHUB_USER) + '/repos?sort=updated&per_page=12')
+          .then(function (r) { if (!r.ok) throw new Error('http'); return r.json() })
+          .then(function (list) {
+            if (!Array.isArray(list) || !list.length) throw new Error('empty');
+            repoData = list.map(function (r) { return { name: r.name, desc: r.description || 'No description yet.', lang: r.language || '鈥?, stars: r.stargazers_count || 0, updated: (r.updated_at || '').slice(0, 10), url: r.html_url } });
+            pg.repos = 1; renderRepos(); say('Synced ' + repoData.length + ' repositories 鉂€');
+          })
+          .catch(function () { pg.repos = 1; renderRepos(); say('Offline 鈥?showing sample repos') });
+      }
+      function openRepos() { repoFrom = returnTo; returnTo = current; renderRepos(); show('repos') }
+      $('#repoSync').addEventListener('click', syncRepos);
+      $('#repoProfile').addEventListener('click', function () { window.open('https://github.com/' + GITHUB_USER, '_blank', 'noopener') });
+
+      /* ---------- 娓告垙鐢婚潰 ---------- */
+      var lines = [
+        { spk: '鏈夊湴灏嗚嚕', text: '鏄ュ亣鐨勭涓€澶╋紝鎴戝氨琚瘝浜插杩涗簡杩欒稛寮€寰€绌楃粐鐨勮溅銆?, ch: '1-1' },
+        { spk: '鏈夊湴灏嗚嚕', text: '璇村疄璇濓紝鎴戣繛閭ｉ噷鍦ㄥ摢閮戒笉鐭ラ亾銆?, ch: '1-1' },
+        { spk: '鏈濇鑺充箖', text: '浣犮€佷綘瑕佸仛浠€涔堬紒閭ｆ妸鍒€鈥斺€旀槸涓嶅彲浠ョ鐨勶紒', ch: '1-2' },
+        { spk: '鏃佺櫧', text: '灏辫繖鏍凤紝鎴戝湪绌楃粐鐨勫濡欑敓娲伙紝浠庢姌鏂偅鎶婂垁鐨勭灛闂村紑濮嬩簡銆?, ch: '1-2' },
+        { spk: '涓涢洦', text: '绛夌瓑锛佷綘鎶婁笡闆ㄤ父鈥︹€︽姌鏂簡锛?, ch: '1-3' },
+        { spk: '鏈夊湴灏嗚嚕', text: '杩欍€佽繖涓嶈兘鎬垜鍚э紝瀹冭嚜宸辨柇鐨勶紒', ch: '1-3' }
+      ];
+      var choiceAt = 3, line = 0, seen = [], autoTimer = null, autoOn = false;
+      function renderLine() {
+        var d = lines[line];
+        $('#chapNo').textContent = d.ch;
+        $('#gText').innerHTML = '<span class="spk">銆? + d.spk + '銆?/span>銆? + d.text + '銆?;
+        if (seen.indexOf(line) < 0) seen.push(line);
+        var c = $('#choices');
+        if (line === choiceAt) {
+          c.innerHTML = '<button type="button" data-choice="0">璇村疄璇?/button><button type="button" data-choice="1">绯婂紕杩囧幓</button>';
+          c.classList.add('on');
+        } else c.classList.remove('on');
+      }
+      function startGame() { line = 0; seen = []; renderLine(); show('game'); screens.game.classList.remove('idle') }
+      function advance() {
+        if ($('#choices').classList.contains('on')) return;
+        line = (line + 1) % lines.length; renderLine();
+      }
+      function toggleAuto() {
+        autoOn = !autoOn; $('#autoTag').classList.toggle('on', autoOn);
+        clearInterval(autoTimer);
+        if (autoOn) autoTimer = setInterval(function () { if (current === 'game') advance() }, 3800);
+      }
+      $('#choices').addEventListener('click', function (e) {
+        if (e.target.dataset.choice) { say('宸茶繘鍏ヨ矾绾匡細' + (e.target.dataset.choice === '0' ? '鍧﹁瘹鐩稿緟' : '鍚硦鍏惰緸')); $('#choices').classList.remove('on'); line++; renderLine() }
+      });
+      $('#scr-game').addEventListener('click', function (e) {
+        if (e.target.closest('button') || e.target.closest('#choices')) return;
+        advance();
+      });
+      $('#scr-game').addEventListener('mousemove', function () {
+        screens.game.classList.remove('idle');
+        clearTimeout(this._idle); this._idle = setTimeout(function () { if (current === 'game') $('#scr-game').classList.add('idle') }, 2200);
+      });
+      $$('#quick button').forEach(function (b) {
+        b.addEventListener('click', function (e) {
+          e.stopPropagation(); var q = b.dataset.q;
+          if (q === 'lock') { say('鐢婚潰閿佸畾锛? + (b.classList.toggle('locked') ? '寮€鍚? : '鍏抽棴')) }
+          else if (q === 'qsave') quickSave();
+          else if (q === 'qload') quickLoad();
+          else if (q === 'save') { saveMode = 'save'; $$('[data-savetab]').forEach(function (x) { x.classList.toggle('on', x.dataset.savetab === 'save') }); renderSlots(); returnTo = 'game'; show('save') }
+          else if (q === 'load') { saveMode = 'load'; $$('[data-savetab]').forEach(function (x) { x.classList.toggle('on', x.dataset.savetab === 'load') }); renderSlots(); returnTo = 'game'; show('save') }
+          else if (q === 'system') { renderSettings('sound'); returnTo = 'game'; show('settings') }
+          else if (q === 'flow') { renderResCats(); renderResources(); returnTo = 'game'; show('flow') }
+          else if (q === 'backlog') { renderLog(); returnTo = 'game'; show('backlog') }
+          else if (q === 'auto') toggleAuto();
+          else if (q === 'title') { autoOn = false; clearInterval(autoTimer); $('#autoTag').classList.remove('on'); show('title') }
+          else if (q === 'prev') { line = (line - 1 + lines.length) % lines.length; renderLine() }
+          else if (q === 'next') { advance() }
+          else say('璇煶閲嶆挱');
+        })
+      });
+      function renderLog() {
+        $('#logList').innerHTML = seen.map(function (i) { return '<div><b>銆? + lines[i].spk + '銆?/b>銆? + lines[i].text + '銆?/div>' }).join('');
+      }
+
+      /* ---------- 杩斿洖涓庨敭鐩?---------- */
+      $$('[data-back]').forEach(function (b) { b.addEventListener('click', back) });
+      $$('[data-go]').forEach(function (b) { b.addEventListener('click', function () { if (b.dataset.go === 'game') startGame(); else show(b.dataset.go) }) });
+      $$('[data-open]').forEach(function (b) { b.addEventListener('click', function () { returnTo = current; show(b.dataset.open); if (b.dataset.open === 'backlog') renderLog() }) });
+      document.addEventListener('keydown', function (e) {
+        var tag = (e.target.tagName || '').toLowerCase();
+        if (tag === 'input' || tag === 'textarea') {
+          if (e.key === 'Escape') {
+            var rf = document.querySelector('.screen.on .cmt[data-reply-to]');
+            if (rf && rf.dataset.replyTo) { closeReply(rf); e.preventDefault(); return }
+            e.target.blur();
+          }
+          return
+        }
+        if (e.key === 'Escape') {
+          var rb = document.querySelector('.screen.on .cmt[data-reply-to]');
+          if (rb && rb.dataset.replyTo) { closeReply(rb); e.preventDefault(); return }
+          if (current !== 'title' && current !== 'game') { back(); e.preventDefault() }
+          else if (current === 'game') { show('title'); e.preventDefault() }
+          return;
+        }
+        if (current === 'title') {
+          if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { setMenu(mi + 1); e.preventDefault() }
+          if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { setMenu(mi - 1); e.preventDefault() }
+          if (e.key === 'Enter' || e.key === ' ') { titleAct(menu[mi].dataset.act); e.preventDefault() }
+        } else if (current === 'game') {
+          if (e.key === 'Enter' || e.key === ' ') { advance(); e.preventDefault() }
+        }
+      });
+      function goHash() {
+        var m = location.search.match(/[?&]screen=([^&]+)/);
+        var h = m ? decodeURIComponent(m[1]) : location.hash.replace('#', '');
+        if (!screens[h]) return;
+        if (h === 'game') startGame();
+        else {
+          renderSlots(); renderArticles(); renderEssays(); renderSettings('sound'); renderGallery('cg'); renderResCats(); renderResources();
+          renderRepos(); renderBoard($('#gbBlock')); updateBoardCounts();
+          var am = location.search.match(/[?&]article=(\d+)/);
+          if (h === 'reader' && am) {
+            if (am[1] === '0') { openArticle(resumeArticle); return }
+            var a = articles.filter(function (x) { return x.no === parseInt(am[1], 10) })[0];
+            if (a) { openArticle(a); return }
+          }
+          if (h === 'paper') {
+            var pm = location.search.match(/[?&]paper=(\d+)/);
+            var p = papers.filter(function (x) { return x.no === parseInt(pm ? pm[1] : 1, 10) })[0];
+            if (p) { openPaper(p); return }
+          }
+          if (h === 'guestbook') { returnTo = 'title'; renderBoard($('#gbBlock')); updateBoardCounts(); show(h); return }
+          if (h === 'repos') { renderRepos(); show(h); return }
+          show(h);
+        }
+      }
+      window.addEventListener('hashchange', goHash);
+      bumpVisits();
+      renderRepos(); renderBoard($('#gbBlock')); updateBoardCounts();
+      setMenu(0);
+      goHash();
+    })();
+  </script>
+</body>
+
+</html>

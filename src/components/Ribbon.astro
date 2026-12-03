@@ -1,0 +1,14 @@
+---
+interface Props {
+  cn: string;
+  en: string;
+}
+const { cn, en } = Astro.props;
+---
+<div class="ribbon">
+  <span class="r-ico" aria-hidden="true">❀</span>
+  <span>
+    <span class="r-cn">{cn}</span><br />
+    <span class="r-en">{en}</span>
+  </span>
+</div>

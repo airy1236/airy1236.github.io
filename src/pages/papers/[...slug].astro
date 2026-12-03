@@ -1,0 +1,30 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PaperView from '../../components/PaperView.astro';
+import { getPaperVariants } from '../../lib/content';
+
+export async function getStaticPaths() {
+  const variants = await getPaperVariants();
+  return variants.map((variant) => ({
+    params: { slug: variant.slug },
+    props: {
+      entry: variant.en ?? variant.zh,
+      zhAvailable: Boolean(variant.zh)
+    }
+  }));
+}
+
+const { entry, zhAvailable } = Astro.props as { entry: any; zhAvailable: boolean };
+---
+<BaseLayout
+  title={entry.data.title}
+  description={entry.data.abstract || entry.data.title}
+  alternates={
+    zhAvailable
+      ? { en: `/papers/${Astro.params.slug}/`, zh: `/zh/papers/${Astro.params.slug}/` }
+      : undefined
+  }
+  hasHeading
+>
+  <PaperView entry={entry} slug={Astro.params.slug!} lang="en" zhAvailable={zhAvailable} />
+</BaseLayout>

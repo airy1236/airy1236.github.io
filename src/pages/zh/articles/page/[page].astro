@@ -1,0 +1,21 @@
+---
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+import Stage from '../../../../components/Stage.astro';
+import Ribbon from '../../../../components/Ribbon.astro';
+import ListView from '../../../../components/ListView.astro';
+import { getPostItems } from '../../../../lib/content';
+
+export async function getStaticPaths() {
+  const items = await getPostItems('zh');
+  const pages = Math.max(0, Math.ceil(items.length / 12) - 1);
+  return Array.from({ length: pages }, (_, i) => ({ params: { page: String(i + 2) } }));
+}
+
+const page = Number(Astro.params.page) || 2;
+---
+<BaseLayout title={`Articles · page ${page}`} lang="zh" noindex>
+  <Stage screen="articles">
+    <Ribbon cn="Articles" en="ARTICLES" />
+    <ListView kind="article" lang="zh" base="/zh/articles/" page={page} />
+  </Stage>
+</BaseLayout>

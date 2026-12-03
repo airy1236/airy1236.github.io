@@ -1,0 +1,85 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Stage from '../components/Stage.astro';
+import Ribbon from '../components/Ribbon.astro';
+import Chibi from '../components/Chibi.astro';
+
+const sections = [
+  { id: 'hello', title: 'Hello' },
+  { id: 'what-i-do', title: 'What I do' },
+  { id: 'what-is-here', title: 'What is here' },
+  { id: 'thank-you', title: 'Thank you' }
+];
+---
+<BaseLayout
+  title="Profile"
+  description="About airy1236 — a developer and designer interested in the quiet intersection between interface, information and feeling."
+  hasHeading
+>
+  <Stage screen="reader" label="Profile">
+    <Ribbon cn="Profile" en="PROFILE" />
+    <div class="sys">
+      <aside class="side">
+        <div class="r-info">
+          <div class="no">NO. 00</div>
+          <span class="cat">Profile</span>
+        </div>
+        <nav class="r-toc" aria-label="Profile contents">
+          {sections.map((section, i) => (
+            <a href={`#${section.id}`}><span class="sec">§ {String(i + 1).padStart(2, '0')}</span>{section.title}</a>
+          ))}
+        </nav>
+      </aside>
+
+      <div class="main" id="main">
+        <div class="main-head">
+          <h3>Contents</h3>
+          <span class="hint">Esc to go back</span>
+        </div>
+
+        <div class="r-body">
+          <h1 class="r-body-title">About airy1236</h1>
+          <div class="r-date">Profile · 2026.12</div>
+          <div class="r-rule" aria-hidden="true"></div>
+
+          <h3 id="hello">Hello</h3>
+          <p>
+            Hello. I am airy1236 — a developer and designer interested in the quiet intersection between
+            interface, information, and feeling.
+          </p>
+          <p>
+            This site is a small experiment: a personal homepage built inside the visual language of a visual
+            novel. Every screen you see — the menu, the article list, the reader — borrows its structure from a
+            game I love, then swaps the content for something of my own.
+          </p>
+
+          <h3 id="what-i-do">What I do</h3>
+          <p>
+            I build web interfaces, write about design and technology, and occasionally conduct research on how
+            people read and navigate information. My work tends to favor restraint: fewer elements, clearer
+            hierarchy, and room for the content to breathe.
+          </p>
+
+          <h3 id="what-is-here">What is here</h3>
+          <ul>
+            <li><b>Articles</b> — short notes and essays on design, color, and interfaces.</li>
+            <li><b>Essays</b> — longer, paper-format write-ups with abstracts, figures, and references.</li>
+            <li><b>Resources</b> — a map of the tools, libraries, and ideas that support the work.</li>
+            <li><b>Setting</b> — a few small preferences, just like a real game.</li>
+          </ul>
+
+          <h3 id="thank-you">Thank you</h3>
+          <p>Thank you for visiting. Take your time.</p>
+          <p>Ciallo~ ☆</p>
+          <div class="r-end" aria-hidden="true">❀</div>
+        </div>
+
+        <div class="foot only-back">
+          <a class="btn" href="/" data-esc>Back</a>
+        </div>
+      </div>
+
+      <Chibi alt="Tomotake Yoshino" />
+    </div>
+  </Stage>
+</BaseLayout>

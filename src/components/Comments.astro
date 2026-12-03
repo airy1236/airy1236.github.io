@@ -1,0 +1,63 @@
+---
+import { siteConfig, isGiscusConfigured } from '../../site.config';
+
+interface Props {
+  pageId: string;
+  kind?: 'article' | 'guestbook' | 'paper';
+}
+
+const { pageId, kind = 'article' } = Astro.props;
+const configured = isGiscusConfigured;
+const heading = kind === 'guestbook' ? '❀ Messages' : 'Comments';
+const themeUrl = new URL('/giscus/giscus.css', siteConfig.url).href;
+const category = kind === 'guestbook' ? siteConfig.giscus.category : `${siteConfig.giscus.category}`;
+---
+<section
+  class:list={['cmt', kind === 'guestbook' && 'gb']}
+  data-comments
+  data-page={pageId}
+  data-kind={kind}
+  data-giscus-configured={configured ? 'true' : 'false'}
+>
+  <div class="cmt-head">
+    <b>{heading}</b>
+    <span class="cmt-count" data-comment-count>{configured ? 'powered by giscus' : 'stored in this browser'}</span>
+  </div>
+
+  {
+    configured ? (
+      <div
+        class="giscus-shell"
+        data-giscus
+        data-repo={siteConfig.giscus.repo}
+        data-repo-id={siteConfig.giscus.repoId}
+        data-category={category}
+        data-category-id={siteConfig.giscus.categoryId}
+        data-theme={themeUrl}
+        data-term={pageId}
+      />
+    ) : (
+      <>
+        <p class="giscus-note">
+          Notes are saved in this browser for now. Once the GitHub-backed thread is connected, the same
+          conversation becomes shared and permanent.
+        </p>
+        <div class="cmt-list" data-local-list></div>
+        <form class="cmt-form" data-local-form>
+          <div class="cmt-line">
+            <input class="cmt-name" type="text" placeholder="Your name (optional)" maxlength="24" autocomplete="nickname" />
+            <span class="hint">stored locally ❀</span>
+          </div>
+          <textarea
+            class="cmt-text"
+            placeholder={kind === 'guestbook' ? 'Leave a note for future visitors…' : 'Add a thought…'}
+            maxlength="600"
+            required></textarea>
+          <div class="cmt-actions">
+            <button class="btn solid" type="submit">{kind === 'guestbook' ? 'Post message ✎' : 'Post comment ✎'}</button>
+          </div>
+        </form>
+      </>
+    )
+  }
+</section>

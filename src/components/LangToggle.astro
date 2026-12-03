@@ -1,0 +1,30 @@
+---
+import type { Lang } from '../lib/format';
+
+interface Props {
+  current: Lang;
+  enHref: string;
+  zhHref: string;
+  zhAvailable: boolean;
+  slug: string;
+}
+const { current, enHref, zhHref, zhAvailable, slug } = Astro.props;
+---
+<span class="lang-toggle" data-lang-toggle data-slug={slug} aria-label="Article language">
+  {
+    current === 'en' ? (
+      <a href={enHref} aria-current="true">EN</a>
+    ) : (
+      <a href={enHref}>EN</a>
+    )
+  }
+  {
+    !zhAvailable ? (
+      <a href={zhHref} aria-disabled="true" title="Chinese version not available" tabindex="-1">中</a>
+    ) : current === 'zh' ? (
+      <a href={zhHref} aria-current="true" lang="zh-Hans">中</a>
+    ) : (
+      <a href={zhHref} lang="zh-Hans">中</a>
+    )
+  }
+</span>

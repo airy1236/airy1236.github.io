@@ -1,0 +1,99 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Stage from '../components/Stage.astro';
+import Ribbon from '../components/Ribbon.astro';
+import resources from '../data/resources.json';
+
+const categories = [
+  { key: 'all', label: 'All' },
+  { key: 'dev', label: 'Development' },
+  { key: 'design', label: 'Design' },
+  { key: 'type', label: 'Typography' },
+  { key: 'reading', label: 'Reading' },
+  { key: 'tools', label: 'Tools' },
+  { key: 'inspiration', label: 'Inspiration' }
+];
+const perPage = 12;
+const firstPage = resources.slice(0, perPage);
+const pageCount = Math.max(1, Math.ceil(resources.length / perPage));
+const first = resources[0];
+const data = JSON.stringify(resources).replace(/</g, '\\u003c');
+const host = (url: string) => url.replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/$/, '');
+---
+<BaseLayout title="Resources" description="A shelf of tools, libraries and ideas that support the work.">
+  <Stage screen="flow" label="Resources">
+    <Ribbon cn="Resources" en="RESOURCES" />
+
+    <div class="res" data-resources>
+      <aside class="res-left">
+        <div class="res-cap">❀ Resource detail</div>
+        <div class="res-preview" data-res-preview>
+          <div class="pv-ico">{first.glyph}</div>
+          <h4>{first.name}</h4>
+          <span class="pv-tag">{first.tag}</span>
+          <div class="pv-rule"></div>
+          <p>{first.desc}</p>
+          <div class="pv-url">{host(first.url)}</div>
+        </div>
+        <button class="btn solid" id="resVisit" data-res-visit type="button">Visit link ↗</button>
+      </aside>
+
+      <div class="res-center">
+        <div class="res-head">
+          <h3 data-res-head>All resources</h3>
+          <span class="hint"><b data-res-count>{resources.length} links</b> · click to preview · double-click to open · Esc to go back</span>
+        </div>
+        <div class="res-search" data-res-search-slot hidden></div>
+        <div class="res-grid" data-res-grid>
+          {
+            firstPage.map((item) => (
+              <button type="button" class:list={['rcard', item === first && 'on']}>
+                <div class="top">
+                  <span class="ico">{item.glyph}</span>
+                  <span class="name">{item.name}</span>
+                </div>
+                <div class="desc">{item.desc}</div>
+                <div class="foot">
+                  <span class="tag">{item.tag}</span>
+                  <span class="go">↗</span>
+                </div>
+              </button>
+            ))
+          }
+        </div>
+        <div class="pager" data-res-pager>
+          <span class="pg-info">1 / {pageCount} · {resources.length} links</span>
+        </div>
+      </div>
+
+      <aside class="res-right" data-res-cats>
+        <button type="button" class="res-cat res-search-cat" data-res-search-tab>
+          <span class="res-search-ico" aria-hidden="true">⌕</span> Search
+          <span>{String(resources.length).padStart(2, '0')}</span>
+        </button>
+        {
+          categories.map((cat) => {
+            const n = cat.key === 'all' ? resources.length : resources.filter((r) => r.cat === cat.key).length;
+            return (
+              <button type="button" class:list={['res-cat', cat.key === 'all' && 'on']}>
+                {cat.label}
+                <span>{String(n).padStart(2, '0')}</span>
+              </button>
+            );
+          })
+        }
+        <div class="res-note">
+          <b>❀ About this shelf</b>A small shelf of links I return to. Select a card to preview, then open it in a
+          new tab.
+        </div>
+      </aside>
+    </div>
+
+    <div class="f-bottom">
+      <button class="btn" data-res-copy type="button">Copy link</button>
+      <a class="btn solid" href="/" data-esc>Back</a>
+    </div>
+  </Stage>
+
+  <script type="application/json" id="res-data" set:html={data} />
+</BaseLayout>

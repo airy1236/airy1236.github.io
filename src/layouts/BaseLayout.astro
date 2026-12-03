@@ -1,0 +1,87 @@
+---
+import 'katex/dist/katex.min.css';
+import '../styles/legacy.css';
+import '../styles/site.css';
+import { siteConfig } from '../../site.config';
+
+interface Props {
+  title: string;
+  description?: string;
+  lang?: 'en' | 'zh';
+  noindex?: boolean;
+  alternates?: { en?: string; zh?: string };
+  /** Article and paper pages render their own visible h1. */
+  hasHeading?: boolean;
+}
+
+const {
+  title,
+  description = siteConfig.description,
+  lang = 'en',
+  noindex = false,
+  alternates,
+  hasHeading = false
+} = Astro.props;
+
+const fullTitle = title === siteConfig.title ? title : `${title} · ${siteConfig.title}`;
+const canonical = new URL(Astro.url.pathname, siteConfig.url).href;
+const abs = (path: string) => new URL(path, siteConfig.url).href;
+---
+<!doctype html>
+<html lang={lang === 'zh' ? 'zh-Hans' : 'en'} class="no-js">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={siteConfig.author} />
+    <meta name="color-scheme" content="light" />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+    {noindex && <meta name="robots" content="noindex" />}
+    {alternates?.en && <link rel="alternate" hreflang="en" href={abs(alternates.en)} />}
+    {alternates?.zh && <link rel="alternate" hreflang="zh-Hans" href={abs(alternates.zh)} />}
+    {alternates?.en && <link rel="alternate" hreflang="x-default" href={abs(alternates.en)} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={siteConfig.title} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={abs('/assets/background.png')} />
+    <meta property="og:image:alt" content="airy1236 — personal site" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={abs('/assets/background.png')} />
+    <link rel="alternate" type="application/rss+xml" title={`${siteConfig.title} · RSS`} href="/rss.xml" />
+    <script is:inline>
+      document.documentElement.classList.remove('no-js');
+      (function () {
+        try {
+          var p = JSON.parse(localStorage.getItem('senren_prefs_v1') || '{}');
+          var h = document.documentElement;
+          h.dataset.motion = p.reduceMotion || 'system';
+          h.dataset.width = p.readerWidth || 'comfortable';
+          h.dataset.ribbon = p.showRibbon || 'on';
+          h.dataset.lines = p.codeLines || 'on';
+          h.dataset.hideComments = p.hideComments || 'off';
+          h.dataset.links = p.externalBlank || 'on';
+          h.dataset.hideTags = p.showTags === 'off' ? 'on' : 'off';
+          h.dataset.richmedia = p.richMedia || 'on';
+          h.style.setProperty('--reader-scale', String((p.textScale || 100) / 100));
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div class="game" id="game" tabindex="0" aria-label={siteConfig.title}>
+      <a class="skip-link" href="#main">Skip to content</a>
+      {!hasHeading && <h1 class="sr-only">{title}</h1>}
+      <slot />
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    </div>
+    <script>
+      import '../scripts/app.ts';
+    </script>
+  </body>
+</html>

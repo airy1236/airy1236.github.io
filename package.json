@@ -1,0 +1,34 @@
+{
+  "name": "airy1236-personal-site",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "start": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "smoke": "node scripts/smoke.mjs",
+    "new-post": "node scripts/new-post.mjs",
+    "fetch-repos": "node scripts/fetch-repos.mjs",
+    "fetch-visits": "node scripts/fetch-visits.mjs"
+  },
+  "dependencies": {
+    "@astrojs/rss": "^4.0.12",
+    "@astrojs/sitemap": "^3.6.0",
+    "astro": "^5.16.6",
+    "echarts": "^6.1.0",
+    "katex": "^0.19.1",
+    "mermaid": "^12.4.1",
+    "rehype-katex": "^7.0.1",
+    "remark-math": "^6.0.0",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@types/three": "^0.187.0",
+    "playwright-core": "^1.65.2",
+    "typescript": "^5.9.3"
+  }
+}

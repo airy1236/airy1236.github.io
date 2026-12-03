@@ -1,0 +1,105 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Stage from '../components/Stage.astro';
+import Visits from '../components/Visits.astro';
+import { getPostVariants, getPaperVariants } from '../lib/content';
+import { paperHref, postHref } from '../lib/format';
+
+const posts = await getPostVariants();
+const papers = await getPaperVariants();
+const map: Record<string, string> = {};
+posts.forEach((variant, i) => {
+  map[`a${i + 1}`] = postHref(variant.slug, 'en');
+});
+papers.forEach((variant, i) => {
+  map[`p${i + 1}`] = paperHref(variant.slug, 'en');
+});
+const legacy = JSON.stringify(map).replace(/</g, '\\u003c');
+const year = new Date().getFullYear();
+---
+<BaseLayout title="airy1236" description="A personal homepage in the visual language of a visual novel — articles, papers, resources and a guestbook.">
+  <Stage screen="title" wash label="Title screen">
+    <Visits />
+    <div class="selbar" id="selbar" aria-hidden="true"></div>
+    <span id="main" tabindex="-1"></span>
+
+    <nav class="title-menu" id="titleMenu" aria-label="Main menu">
+      <a class="mi on" href="/profile/" data-act="new">
+        <span class="ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+            <circle cx="9" cy="10" r="2.1"></circle>
+            <path d="M5.6 16.4c.7-1.7 2-2.6 3.4-2.6s2.7.9 3.4 2.6"></path>
+            <path d="M15 9h4M15 12h4M15 15h3"></path>
+          </svg>
+        </span>
+        <span class="cn">Profile</span>
+      </a>
+      <a class="mi" href="/repository/" data-act="repo">
+        <span class="ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8.2 7L3.5 12l4.7 5M15.8 7l4.7 5-4.7 5M13.6 4.2l-3.2 15.6"></path>
+          </svg>
+        </span>
+        <span class="cn">Repository</span>
+      </a>
+      <a class="mi" href="/articles/" data-act="save">
+        <span class="ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="16" rx="1.6"></rect>
+            <path d="M6.5 8h5v5h-5z"></path>
+            <path d="M14 8h3.5M14 11h3.5M6.5 16h11M6.5 18.4h8"></path>
+          </svg>
+        </span>
+        <span class="cn">Articles</span>
+      </a>
+      <a class="mi" href="/essays/" data-act="continue">
+        <span class="ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 6.4C10 5 7.5 4.5 4 5v13c3.5-.5 6 0 8 1.5 2-1.5 4.5-2 8-1.5V5c-3.5-.5-6 0-8 1.4z"></path>
+            <path d="M12 6.4v13"></path>
+          </svg>
+        </span>
+        <span class="cn">Essays</span>
+      </a>
+      <a class="mi" href="/resources/" data-act="flow">
+        <span class="ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9.6 14.4l4.8-4.8"></path>
+            <path d="M11.2 7.4l1.3-1.3a3.4 3.4 0 014.8 4.8l-2 2"></path>
+            <path d="M12.8 16.6l-1.3 1.3a3.4 3.4 0 01-4.8-4.8l2-2"></path>
+          </svg>
+        </span>
+        <span class="cn">Resources</span>
+      </a>
+      <a class="mi" href="/guestbook/" data-act="guest">
+        <span class="ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 15a2 2 0 01-2 2H9l-5 3V6a2 2 0 012-2h12a2 2 0 012 2z"></path>
+            <path d="M8 9h8M8 12.4h6"></path>
+          </svg>
+        </span>
+        <span class="cn">Guestbook</span>
+      </a>
+      <a class="mi" href="/setting/" data-act="settings">
+        <span class="ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3.1"></circle>
+            <path d="M12 2.6v2.3M12 19.1v2.3M2.6 12h2.3M19.1 12h2.3M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"></path>
+          </svg>
+        </span>
+        <span class="cn">Setting</span>
+      </a>
+    </nav>
+
+    <div class="f-bottom">
+      <span class="copy">© {year} airy1236 · personal study only</span>
+      <span class="sep" aria-hidden="true">·</span>
+      <a href="/privacy/">Privacy</a>
+      <span class="sep" aria-hidden="true">·</span>
+      <a href="/privacy/#credits">Credits</a>
+    </div>
+  </Stage>
+
+  <script type="application/json" id="legacy-map" set:html={legacy} />
+</BaseLayout>
