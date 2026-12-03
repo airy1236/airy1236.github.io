@@ -891,32 +891,33 @@ giscus 的 DOM 由 GitHub 决定，无法插入自有元素。因此放弃三级
 
 | `provider` | 计数框显示什么 | 能按人（IP）去重吗 |
 | --- | --- | --- |
-| `visitorbadge`（默认） | 实时总数，来自 `api.visitorbadge.io` | 不能 —— 每次请求都会 +1 |
+| `snapshot`（默认） | `src/data/visits.json` 里冻结的数字 —— Umami 的**独立访客**；完全不发请求 | 能 |
+| `visitorbadge` | 实时总数，来自 `api.visitorbadge.io` | 不能 —— 每次请求都会 +1 |
 | `busuanzi` | 实时总数，来自 `busuanzi.ibruce.info`（取 `site_uv`） | 能，按 IP 去重、无需注册；但写这份文档时服务返回 502 |
-| `snapshot` | 只显示 `src/data/visits.json` 里冻结的数字，完全不发请求 | 能 —— 用 Umami 统计的独立访客数 |
 
-**不会自己刷数**：hit 类计数器每次请求都会 +1，所以 `bootVisits()` 在一个浏览器会话里只问一次，把数字缓存进
-`sessionStorage`；同一会话内刷新、在页面间跳转都复用这个数字，只有新会话（关掉浏览器再开、换浏览器）才重新计一次。
+**开启访客统计（Umami 免费版）**
 
-**想要 IP 去重的独立访客**：要区分不同的人必须有后端，GitHub Pages 上有两条路：
+1. 在 <https://cloud.umami.is> 里为 `https://airy1236.github.io` 建一个站点，复制 website ID；或者建一个公开
+   **share link**，复制它的 ID。
+2. 在仓库 **Secrets** 里加 `UMAMI_URL`（如 `https://api.umami.is`），再加 `UMAMI_WEBSITE_ID` **或** `UMAMI_SHARE_ID`；
+   只有自建实例需要认证时才加 `UMAMI_TOKEN`。
+3. 打开 **Actions → Refresh visit snapshot → Run workflow**。它会写入 `src/data/visits.json`，这次提交会触发部署；
+   之后每小时的定时任务自动保持最新。设 `UMAMI_METRIC=pageviews` 可以改成显示 PV 而不是 UV。
 
-1. **Umami**（免费云端）—— 在 Umami 里装好统计、建分享链接，然后把 `UMAMI_URL` + `UMAMI_WEBSITE_ID`（或
-   `UMAMI_SHARE_ID`）加进仓库 **Secrets**，把 `provider` 改成 `snapshot`；
-   `.github/workflows/refresh-visits.yml` 会**每小时**拉一次总数，只有数字变化时才提交（因此才触发部署）。
-   页面本身依旧不发任何第三方请求。
-2. **busuanzi** —— 把 `provider` 改成 `busuanzi`：它返回按 IP 去重的 `site_uv`，零注册。默认没用它，只因写这份
-   文档时服务返回 502。
+**实时方案不会自己刷数**：hit 类计数器每次请求都会 +1，所以 `bootVisits()` 在一个浏览器会话里只问一次，把数字
+缓存进 `sessionStorage`；同一会话内刷新、页面间跳转都复用这个数字，只有新会话才重新计一次。
+用 `snapshot` 时页面根本不发请求，也就无从刷数。
 
-`namespace` 是计数桶的名字（默认站点域名），`timeoutMs` 限制实时请求的最长等待。请求失败、超时，或访客开启
+`namespace` 是实时计数桶的名字（默认站点域名），`timeoutMs` 限制实时请求的最长等待。请求失败、超时，或访客开启
 `Do Not Track` 时，组件保留快照并让 `.v-stamp` 显示 `data as of <日期>` 而不是 `live · …`。
 
-随项目发布的这个文件是空的（`{ "total": null, "status": "empty" }`），所以不会再有凭空的 12864 出现。
-`npm run fetch-visits` 会从 Umami 分享 API 填数（接口不可达时写 `{ "total": null, "status": "error" }`）。
+随项目发布的这个文件是空的（`{ "total": null, "status": "empty" }`），所以第一次同步成功前计数框显示 `—` 和
+`waiting for first sync`；`npm run fetch-visits` 在接口不可达时写 `{ "total": null, "status": "error" }`。
 
 ### 11.3 夜间重建
 
 `.github/workflows/deploy.yml` 每晚 **03:17 UTC** 触发：刷新仓库快照、重新构建并部署，所以仓库数字最多滞后 24 小时。
-访客计数是实时的，不依赖重建；`.github/workflows/refresh-visits.yml` **每小时**跑一次，只有快照数字真的变了才提交
+访客总数由 `.github/workflows/refresh-visits.yml` 单独刷新：**每小时**跑一次，只有数字真的变了才提交
 （因此也只在数字变化时触发重新部署）。
 
 ### 11.4 图片与媒体优化

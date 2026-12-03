@@ -65,10 +65,11 @@ export type VisitProvider = 'snapshot' | 'visitorbadge' | 'busuanzi';
 /**
  * Visitor counter on the title screen.
  *
- * `snapshot` prints the number frozen in src/data/visits.json at build time.
- * `visitorbadge` and `busuanzi` ask a free third-party counter for a live
- * figure from the browser, and keep the build-time snapshot when that request
- * fails or when the visitor sends Do Not Track.
+ * `snapshot` prints the number frozen in src/data/visits.json at build time —
+ * the default: it holds Umami's unique-visitor total, refreshed hourly by
+ * .github/workflows/refresh-visits.yml, so the page makes no third-party request.
+ * `visitorbadge` and `busuanzi` ask a free hit counter live from the browser and
+ * keep the build-time snapshot when that request fails.
  */
 export const visitsConfig: {
   provider: VisitProvider;
@@ -77,7 +78,7 @@ export const visitsConfig: {
   /** Give up on the live request after this many milliseconds. */
   timeoutMs: number;
 } = {
-  provider: 'visitorbadge',
+  provider: 'snapshot',
   namespace: 'airy1236.github.io',
   timeoutMs: 6000
 };

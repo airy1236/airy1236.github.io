@@ -63,19 +63,33 @@ await check('title arrow navigation', async () => {
   assert((await page.locator('#titleMenu .mi.on .cn').innerText()) === 'Repository', 'selection did not move');
 });
 
-await check('visit counter asks a live provider', async () => {
+await check('visit counter follows the configured provider', async () => {
+  const badgeHits = [];
+  const spy = (request) => {
+    if (request.url().includes('visitorbadge') || request.url().includes('busuanzi')) badgeHits.push(request.url());
+  };
+  page.on('request', spy);
   await page.goto(base + '/', { waitUntil: 'networkidle' });
-  const provider = await page.locator('[data-visits]').first().getAttribute('data-visits');
-  assert(provider === 'visitorbadge' || provider === 'busuanzi', `unexpected provider ${provider}`);
-  await page.waitForTimeout(2500);
-  const digits = (await page.locator('#visits .vd').allInnerTexts()).join('');
-  const empty = await page.locator('#visits .vd-empty').count();
-  if (empty === 0) {
-    assert(/^\d{6}$/.test(digits), `digits not zero-padded: ${digits}`);
-    assert((await page.locator('[data-visits-stamp]').innerText()).startsWith('live ·'), 'stamp did not switch to live');
+  const provider = await page.locator('#visits').getAttribute('data-visits');
+  if (provider) {
+    assert(provider === 'visitorbadge' || provider === 'busuanzi', `unexpected provider ${provider}`);
+    await page.waitForTimeout(2500);
+    const digits = (await page.locator('#visits .vd').allInnerTexts()).join('');
+    const empty = await page.locator('#visits .vd-empty').count();
+    if (empty === 0) {
+      assert(/^\d{6}$/.test(digits), `digits not zero-padded: ${digits}`);
+      assert((await page.locator('[data-visits-stamp]').innerText()).startsWith('live ·'), 'stamp did not switch to live');
+    }
   } else {
-    assert((await page.locator('[data-visits-stamp]').innerText()) === 'no snapshot', 'fallback stamp missing');
+    // snapshot mode: no third-party request at all
+    await page.waitForTimeout(300);
+    assert(badgeHits.length === 0, `snapshot mode requested a counter: ${badgeHits[0]}`);
+    const digits = (await page.locator('#visits .vd').allInnerTexts()).join('');
+    const empty = await page.locator('#visits .vd-empty').count();
+    assert(empty === 0 ? /^\d{6}$/.test(digits) : true, `snapshot digits malformed: ${digits}`);
+    assert((await page.locator('[data-visits-stamp]').innerText()).length > 0, 'stamp is empty');
   }
+  page.off('request', spy);
 });
 
 await check('giscus thread is wired with the site repository', async () => {

@@ -914,37 +914,36 @@ The counter on the title screen is driven by `visitsConfig` in `site.config.ts`:
 
 | `provider` | What the box shows | Distinct people? |
 | --- | --- | --- |
-| `visitorbadge` (default) | Live hit total from `api.visitorbadge.io` | No — every request increments it |
+| `snapshot` (default) | The number frozen in `src/data/visits.json` — Umami's **unique visitors**; no request at all | Yes |
+| `visitorbadge` | Live hit total from `api.visitorbadge.io` | No — every request increments it |
 | `busuanzi` | Live total from `busuanzi.ibruce.info` (`site_uv`) | Yes, by IP, no sign-up — but the service answered 502 when this was written |
-| `snapshot` | The number frozen in `src/data/visits.json`, no request at all | Yes — whatever Umami counts as unique visitors |
 
-**No self-inflation**: a hit counter increments on *every* request, so `bootVisits()` asks the provider once per browser
-session and caches the figure in `sessionStorage`; reloads and page-to-page navigation reuse it instead of adding to it.
-Only a new session (fresh tab after the browser closed, or another browser) asks again.
+**Turning the total on (Umami, free tier)**
 
-**Want IP-unique visitors?** Telling people apart needs a backend; two options work on GitHub Pages:
+1. Create a site in <https://cloud.umami.is> for `https://airy1236.github.io` and copy its website ID — or create a
+   public **share link** and copy that ID instead.
+2. Add repository **secrets** `UMAMI_URL` (e.g. `https://api.umami.is`) plus `UMAMI_WEBSITE_ID` *or* `UMAMI_SHARE_ID`;
+   add `UMAMI_TOKEN` only if your instance requires authentication.
+3. Run **Actions → Refresh visit snapshot → Run workflow**. It writes `src/data/visits.json`, and the commit triggers a
+   deploy. After that the hourly schedule keeps it current. `UMAMI_METRIC=pageviews` shows raw hits instead of visitors.
 
-1. **Umami** (free cloud tier) — install their snippet in Umami, then add `UMAMI_URL` + `UMAMI_WEBSITE_ID`
-   (or `UMAMI_SHARE_ID`) as repository **secrets**, set `provider: 'snapshot'`, and
-   `.github/workflows/refresh-visits.yml` pulls the total **every hour**, committing only when it changed. The page
-   itself still makes no third-party request.
-2. **busuanzi** — set `provider: 'busuanzi'`: it reports `site_uv`, de-duplicated by IP, with no account. It is not the
-   default only because the service was returning 502 while this was written.
+**No self-inflation on the live providers**: a hit counter increments on *every* request, so `bootVisits()` asks the
+provider once per browser session and caches the figure in `sessionStorage`; reloads and page-to-page navigation reuse
+it. Only a new session asks again. With `snapshot` there is nothing to inflate — the page never talks to a counter.
 
-`namespace` names the counter bucket (defaults to the site host) and `timeoutMs` caps the live request. When it fails,
-times out, or the visitor sends `Do Not Track`, the component keeps the snapshot and `.v-stamp` shows `data as of
+`namespace` names the live counter bucket (defaults to the site host) and `timeoutMs` caps the live request. When it
+fails, times out, or the visitor sends `Do Not Track`, the component keeps the snapshot and `.v-stamp` says `data as of
 <date>` instead of `live · …`.
 
-The shipped file is deliberately empty (`{ "total": null, "status": "empty" }`) so no imaginary number is ever shown;
-`npm run fetch-visits` fills it from the Umami share API and writes `{ "total": null, "status": "error" }` when that
-API is unreachable.
+The shipped file starts empty (`{ "total": null, "status": "empty" }`), so the box shows `—` and `waiting for first
+sync` until the first successful fetch; `npm run fetch-visits` writes `status: "error"` when the API is unreachable.
 
 ### 11.3 Nightly rebuild
 
 `.github/workflows/deploy.yml` runs at **03:17 UTC** every night: it refreshes the repository snapshot, rebuilds and
-deploys, so repository numbers can be up to 24 hours old. The visit counter is live and needs no rebuild;
-`.github/workflows/refresh-visits.yml` runs **hourly** and only commits (therefore only triggers a deploy) when the
-snapshot mode total actually moved.
+deploys, so repository numbers can be up to 24 hours old. The visitor total is refreshed separately by
+`.github/workflows/refresh-visits.yml`, which runs **hourly** and only commits (therefore only triggers a deploy) when
+the number actually moved.
 
 ### 11.4 Image and media optimisation
 
