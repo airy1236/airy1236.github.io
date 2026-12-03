@@ -32,24 +32,32 @@ if (!websiteId && !shareId) {
 try {
   let url;
   const headers = {};
+  const statsUrl = `${base}/v1/websites/${websiteId}/stats?startAt=0&endAt=${Date.now()}`;
+  // Umami accepts the key both as `x-umami-api-key` (Cloud docs) and as a
+  // bearer token; try the documented one first and fall back on 401.
+  const attempts = [];
   if (apiKey && websiteId) {
-    url = `${base}/v1/websites/${websiteId}/stats?startAt=0&endAt=${Date.now()}`;
-    headers['x-umami-api-key'] = apiKey;
+    attempts.push({ url: statsUrl, headers: { 'x-umami-api-key': apiKey } });
+    attempts.push({ url: statsUrl, headers: { Authorization: `Bearer ${apiKey}` } });
   } else if (token && websiteId) {
-    url = `${base}/api/websites/${websiteId}/stats?startAt=0&endAt=${Date.now()}`;
-    headers.Authorization = `Bearer ${token}`;
+    attempts.push({ url: `${base}/api/websites/${websiteId}/stats?startAt=0&endAt=${Date.now()}`, headers: { Authorization: `Bearer ${token}` } });
   } else if (shareId) {
-    url = `${base}/api/share/${shareId}`;
-    if (token) headers.Authorization = `Bearer ${token}`;
+    attempts.push({ url: `${base}/api/share/${shareId}`, headers: token ? { Authorization: `Bearer ${token}` } : {} });
   } else {
-    url = `${base}/v1/websites/${websiteId}/stats?startAt=0&endAt=${Date.now()}`;
+    attempts.push({ url: statsUrl, headers: {} });
   }
 
-  const response = await fetch(url, { headers });
-  if (!response.ok) {
+  let response;
+  let lastError;
+  for (const attempt of attempts) {
+    url = attempt.url;
+    response = await fetch(url, { headers: attempt.headers });
+    if (response.ok) break;
     const detail = await response.text().catch(() => '');
-    throw new Error(`analytics responded ${response.status} ${detail.slice(0, 120)}`.trim());
+    lastError = `${response.status} ${detail.slice(0, 120)}`.trim();
+    if (response.status !== 401 && response.status !== 403) break;
   }
+  if (!response || !response.ok) throw new Error(`analytics responded ${lastError}`);
   const data = await response.json();
 
   const read = (metric) => {
