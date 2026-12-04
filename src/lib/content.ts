@@ -73,6 +73,17 @@ export interface ListItem {
   kind: 'article' | 'paper';
 }
 
+/**
+ * Images may sit next to the Markdown in the entry folder. A relative path in
+ * the body then resolves against the page URL, so point it at the folder the
+ * build copies the media to (`astro.config.mjs` → content-media integration).
+ */
+export function mediaUrl(src: string | null | undefined, base: string): string | null {
+  if (!src) return src ?? null;
+  if (/^(https?:)?\/\//.test(src) || src.startsWith('/') || src.startsWith('data:')) return src;
+  return `${base}/${src.replace(/^\.\//, '')}`;
+}
+
 export function postToItem(entry: PostEntry): ListItem {
   const { slug, lang } = splitEntryId(entry.id);
   const date = formatDate(entry.data.date);
@@ -83,7 +94,7 @@ export function postToItem(entry: PostEntry): ListItem {
     tags: entry.data.tags,
     date,
     iso: entry.data.date.toISOString().slice(0, 10),
-    thumb: firstImage(entry.body),
+    thumb: mediaUrl(firstImage(entry.body), `/posts/${slug}`),
     href: postHref(slug, lang),
     meta: `${entry.data.category} · ${date}`,
     kind: 'article'
@@ -115,7 +126,7 @@ export function paperToItem(entry: PaperEntry): ListItem {
     tags: entry.data.tags.length ? entry.data.tags : entry.data.keywords,
     date,
     iso: entry.data.date.toISOString().slice(0, 10),
-    thumb: entry.data.figure ?? firstImage(entry.body),
+    thumb: mediaUrl(entry.data.figure ?? firstImage(entry.body), `/papers/${slug}`),
     href: paperHref(slug, lang),
     meta: `${entry.data.venue || 'Paper'} · ${date}`,
     author: authorName(entry.data.authors[0]),
@@ -181,7 +192,7 @@ export async function buildSearchIndex(): Promise<SearchDoc[]> {
       c: entry.data.category,
       d: formatDate(entry.data.date),
       g: entry.data.tags.join(' '),
-      i: firstImage(entry.body),
+      i: mediaUrl(firstImage(entry.body), `/posts/${slug}`),
       x: stripMarkdown(entry.body)
     });
   }
@@ -197,7 +208,7 @@ export async function buildSearchIndex(): Promise<SearchDoc[]> {
       c: entry.data.venue || 'Paper',
       d: formatDate(entry.data.date),
       g: (entry.data.tags.length ? entry.data.tags : entry.data.keywords).join(' '),
-      i: entry.data.figure ?? firstImage(entry.body),
+      i: mediaUrl(entry.data.figure ?? firstImage(entry.body), `/papers/${slug}`),
       x: stripMarkdown(`${authors} ${affiliations} ${entry.data.abstract} ${entry.body}`)
     });
   }

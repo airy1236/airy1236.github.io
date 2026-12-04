@@ -2,10 +2,63 @@ import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 import remarkFences from './src/lib/remark-fences.mjs';
 import rehypeFrames from './src/lib/rehype-frames.mjs';
+
+/**
+ * An entry folder may hold its own media next to the Markdown (cover.webp, a
+ * clip, a PDF). Astro only emits the Markdown, so copy the sibling files into
+ * every route that serves the entry — that is what a relative path in the body
+ * resolves against (`![](cover.webp)` on /posts/<slug>/ and /zh/posts/<slug>/).
+ */
+const CONTENT_MEDIA = [
+  { source: 'src/content/posts', targets: ['posts', 'zh/posts'] },
+  { source: 'src/content/papers', targets: ['papers', 'zh/papers'] }
+];
+
+function contentMedia() {
+  /** Collect every non-Markdown, non-hidden file below a directory. */
+  const collect = (dir, prefix = '') => {
+    const found = [];
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      if (entry.name.startsWith('.')) continue;
+      const rel = prefix ? `${prefix}/${entry.name}` : entry.name;
+      if (entry.isDirectory()) found.push(...collect(path.join(dir, entry.name), rel));
+      else if (entry.isFile() && !entry.name.endsWith('.md')) found.push(rel);
+    }
+    return found;
+  };
+
+  return {
+    name: 'content-media',
+    hooks: {
+      'astro:build:done': ({ dir, logger }) => {
+        const dist = fileURLToPath(dir);
+        let copied = 0;
+        for (const group of CONTENT_MEDIA) {
+          const root = path.resolve(group.source);
+          if (!fs.existsSync(root)) continue;
+          for (const entry of fs.readdirSync(root, { withFileTypes: true })) {
+            if (!entry.isDirectory()) continue;
+            const folder = path.join(root, entry.name);
+            for (const rel of collect(folder)) {
+              for (const target of group.targets) {
+                const destination = path.join(dist, target, entry.name, rel);
+                fs.mkdirSync(path.dirname(destination), { recursive: true });
+                fs.copyFileSync(path.join(folder, rel), destination);
+                copied += 1;
+              }
+            }
+          }
+        }
+        if (copied) logger.info(`copied ${copied} entry media file(s)`);
+      }
+    }
+  };
+}
 
 function warnMissingThumbnails() {
   const posts = path.resolve('src/content/posts');
@@ -63,7 +116,8 @@ export default defineConfig({
     sitemap({
       filter: (page) => !page.includes('/page/') && !/\/essays\/$/.test(page)
     }),
-    thumbnailGuard
+    thumbnailGuard,
+    contentMedia()
   ],
   markdown: {
     remarkPlugins: [remarkMath, remarkFences],

@@ -688,7 +688,26 @@ You can also copy [templates/post/](templates/post/) into `src/content/posts/<sl
 | Attachments | `public/assets/files/` | PDFs and other downloads |
 | Per-article images | `src/content/posts/<slug>/assets/` | the scaffold creates the folder |
 
-Reference them as `/assets/...`: `public/` is the site root.
+Reference shared assets as `/assets/...`: `public/` is the site root.
+
+**Media inside the entry folder (recommended).** One article or paper is one folder: both
+Markdown files plus the images, video, audio, models, shaders and attachments that belong to it.
+
+```text
+src/content/posts/winter-notebook/
+├─ index.md
+├─ index.zh.md
+├─ cover.webp
+└─ assets/detail.webp
+```
+
+- Reference it **relatively**: `![](./cover.webp)`, a `video` fence whose body is `./motion.mp4`,
+  or `` ```model src=./cube.glb ``.
+- At build time `contentMedia()` in `astro.config.mjs` copies every non-Markdown file of the entry
+  folder (sub-folders included) to `dist/posts/<slug>/` and `dist/zh/posts/<slug>/`, so
+  `/posts/<slug>/cover.webp` resolves on the published site as well.
+- Relative paths keep the same Markdown working in the local preview tool in `preview/`, with no
+  rewriting to absolute URLs.
 
 ### 7.7 Before publishing
 
