@@ -7,3 +7,6 @@ _archive/
 .env
 .env.*
 !.env.example
+
+# Local writing tool (kept in its own repository, moved out of this one)
+preview/
