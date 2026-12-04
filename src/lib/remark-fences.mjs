@@ -10,6 +10,12 @@ import path from 'node:path';
 
 const PUBLIC_DIR = path.resolve('public');
 
+/**
+ * Directory of the Markdown file being compiled. An entry folder keeps its own
+ * media, so `./cover.webp` has to be resolved against this — not `public/`.
+ */
+let entryDir = null;
+
 const esc = (value) =>
   String(value)
     .replace(/&/g, '&amp;')
@@ -27,9 +33,14 @@ function parseAttrs(meta = '') {
   return attrs;
 }
 
+const isUrl = (src) => /^(https?:)?\/\//.test(src) || src.startsWith('data:');
+
 function publicPath(src) {
   if (!src) return null;
   if (src.startsWith('/')) return path.join(PUBLIC_DIR, src);
+  if (isUrl(src)) return null;
+  // Entry-relative media wins: `./cover.webp` sits next to the Markdown.
+  if (entryDir) return path.resolve(entryDir, src.replace(/^\.\//, ''));
   if (src.startsWith('./assets/')) return path.join(PUBLIC_DIR, src.slice(1));
   return null;
 }
@@ -46,6 +57,8 @@ function fileInfo(src) {
 
 function imgSrc(src) {
   if (/^(https?:)?\/\//.test(src) || src.startsWith('/')) return src;
+  // Relative paths are served next to the page, e.g. /posts/<slug>/cover.webp.
+  if (entryDir) return src.replace(/^\.\//, '');
   if (src.startsWith('./assets/')) return src.slice(1);
   return src;
 }
@@ -278,6 +291,7 @@ function two(n) {
 export default function remarkFences() {
   return (tree, vfile) => {
     const frontmatter = (vfile && vfile.data && vfile.data.astro && vfile.data.astro.frontmatter) || {};
+    entryDir = vfile && vfile.path ? path.dirname(vfile.path) : null;
     const isPaper =
       /[\\/]content[\\/]papers[\\/]/.test((vfile && vfile.path) || '') ||
       'venue' in frontmatter ||

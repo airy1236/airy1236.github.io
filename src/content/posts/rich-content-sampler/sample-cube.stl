@@ -1,0 +1,86 @@
+solid sample-cube
+  facet normal 0 0 0
+    outer loop
+      vertex -0.8 -0.8 -0.8
+      vertex 0.8 -0.8 -0.8
+      vertex 0.8 0.8 -0.8
+    endloop
+  endfacet
+  facet normal 0 0 0
+    outer loop
+      vertex -0.8 -0.8 -0.8
+      vertex 0.8 0.8 -0.8
+      vertex -0.8 0.8 -0.8
+    endloop
+  endfacet
+  facet normal 0 0 0
+    outer loop
+      vertex -0.8 -0.8 0.8
+      vertex 0.8 0.8 0.8
+      vertex 0.8 -0.8 0.8
+    endloop
+  endfacet
+  facet normal 0 0 0
+    outer loop
+      vertex -0.8 -0.8 0.8
+      vertex -0.8 0.8 0.8
+      vertex 0.8 0.8 0.8
+    endloop
+  endfacet
+  facet normal 0 0 0
+    outer loop
+      vertex -0.8 -0.8 -0.8
+      vertex -0.8 -0.8 0.8
+      vertex 0.8 -0.8 0.8
+    endloop
+  endfacet
+  facet normal 0 0 0
+    outer loop
+      vertex -0.8 -0.8 -0.8
+      vertex 0.8 -0.8 0.8
+      vertex 0.8 -0.8 -0.8
+    endloop
+  endfacet
+  facet normal 0 0 0
+    outer loop
+      vertex 0.8 -0.8 -0.8
+      vertex 0.8 -0.8 0.8
+      vertex 0.8 0.8 0.8
+    endloop
+  endfacet
+  facet normal 0 0 0
+    outer loop
+      vertex 0.8 -0.8 -0.8
+      vertex 0.8 0.8 0.8
+      vertex 0.8 0.8 -0.8
+    endloop
+  endfacet
+  facet normal 0 0 0
+    outer loop
+      vertex 0.8 0.8 -0.8
+      vertex 0.8 0.8 0.8
+      vertex -0.8 0.8 0.8
+    endloop
+  endfacet
+  facet normal 0 0 0
+    outer loop
+      vertex 0.8 0.8 -0.8
+      vertex -0.8 0.8 0.8
+      vertex -0.8 0.8 -0.8
+    endloop
+  endfacet
+  facet normal 0 0 0
+    outer loop
+      vertex -0.8 0.8 -0.8
+      vertex -0.8 0.8 0.8
+      vertex -0.8 -0.8 0.8
+    endloop
+  endfacet
+  facet normal 0 0 0
+    outer loop
+      vertex -0.8 0.8 -0.8
+      vertex -0.8 -0.8 0.8
+      vertex -0.8 -0.8 -0.8
+    endloop
+  endfacet
+endsolid sample-cube
