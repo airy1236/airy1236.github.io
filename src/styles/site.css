@@ -1094,6 +1094,31 @@ html[data-hide-tags="on"] .r-tags {
   width: 100%;
   border: 0;
 }
+/* The guestbook is a fixed-height screen (no page scroll), while giscus posts a
+   pixel height that easily exceeds the card: keep the thread inside the card and
+   let it scroll instead of spilling over the parchment edge. */
+.cmt.gb {
+  overflow: hidden;
+}
+.cmt.gb .giscus-shell {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(212, 92, 72, .3) transparent;
+}
+.cmt.gb .giscus-shell::-webkit-scrollbar {
+  width: 8px;
+}
+.cmt.gb .giscus-shell::-webkit-scrollbar-thumb {
+  background: rgba(212, 92, 72, .28);
+  border-radius: 4px;
+}
+.cmt.gb .giscus-shell::-webkit-scrollbar-thumb:hover {
+  background: rgba(212, 92, 72, .5);
+}
 .giscus-note {
   font-size: clamp(8px, .78vw, 13px);
   color: var(--muted-2);
