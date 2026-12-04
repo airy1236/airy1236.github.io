@@ -416,6 +416,21 @@ await check('custom 404', async () => {
   assert((await page.locator('.nf-no').count()) === 1, '404 card missing');
 });
 
+await check('chibi bubble greets and plays a sound', async () => {
+  await page.goto(base + '/posts/winter-notebook/', { waitUntil: 'networkidle' });
+  const bubble = page.locator('.r-chibi .say');
+  assert((await bubble.count()) === 1, 'greeting bubble missing');
+  assert((await bubble.innerText()).includes('Ciallo'), 'greeting text is wrong');
+  assert((await bubble.evaluate((el) => el.tagName)) === 'BUTTON', 'the bubble is not clickable');
+  await bubble.click();
+  await page.waitForTimeout(200);
+  const playing = await page.evaluate(() => {
+    const audio = document.querySelector('audio.ciallo-audio');
+    return Boolean(audio) && !audio.paused && audio.currentTime > 0;
+  });
+  assert(playing, 'clicking the bubble did not play the greeting');
+});
+
 await context.clearCookies();
 await browser.close();
 if (errors.length) {

@@ -251,7 +251,8 @@ D:\blog
 ### 5.2 Profile `/profile/`
 
 个人简介页，复用阅读页骨架但没有标签行、没有评论区。左侧是 NO./分类卡与可选目录，右侧是正文，
-底部只有 `Back`。立绘（chibi）与气泡文案在这里常驻。
+底部只有 `Back`。立绘（chibi）与气泡文案在这里常驻 —— 气泡文字是 `Ciallo～(∠・ω< )⌒★`，点击会播放
+`/assets/audio/Ciallo.mp3`（同样出现在每篇文章阅读页）。
 
 ### 5.3 列表页 `/articles/` `/papers/`
 
@@ -664,6 +665,7 @@ src/content/posts/<slug>/
 | 站点图集 | `public/assets/gallery/*.webp` | 目前 g2 / g4 / g6 / g8 / g10（各带 jpg 回退） |
 | 背景与立绘 | `public/assets/background.png`、`Tomotake Yoshino.png`（+ `.webp`） | 通过 `<picture>` 优先 WebP |
 | 媒体 | `public/assets/media/` | 示例音频 / 视频 / 封面帧 |
+| 招呼音效 | `public/assets/audio/Ciallo.mp3` | 点击立绘气泡时播放 |
 | 3D | `public/assets/model/` | glb / obj+mtl / stl / ply |
 | 着色器 | `public/assets/shaders/` | `.vert` / `.frag` 纯文本 |
 | 附件 | `public/assets/files/` | 下载卡用的 PDF 等 |

@@ -3,11 +3,32 @@ interface Props {
   alt?: string;
 }
 const { alt = '' } = Astro.props;
+const greeting = 'Ciallo～(∠・ω< )⌒★';
 ---
 <div class="r-chibi">
-  <div class="say">Ciallo~ ☆</div>
+  <button class="say" type="button" data-ciallo aria-label={`${greeting} — play the greeting`}>
+    {greeting}
+  </button>
+  <audio class="ciallo-audio" src="/assets/audio/Ciallo.mp3" preload="none"></audio>
   <picture>
     <source srcset="/assets/Tomotake%20Yoshino.webp" type="image/webp" />
     <img src="/assets/Tomotake%20Yoshino.png" alt={alt} loading="lazy" decoding="async" />
   </picture>
 </div>
+
+<script>
+  for (const button of document.querySelectorAll<HTMLButtonElement>('.r-chibi .say[data-ciallo]')) {
+    const audio = button.parentElement?.querySelector<HTMLAudioElement>('audio.ciallo-audio');
+    if (!audio) continue;
+    audio.volume = 0.55;
+
+    button.addEventListener('click', () => {
+      button.classList.remove('is-playing');
+      void button.offsetWidth; // restart the pop on rapid clicks
+      button.classList.add('is-playing');
+      audio.currentTime = 0;
+      audio.play()?.catch(() => {});
+    });
+    audio.addEventListener('ended', () => button.classList.remove('is-playing'));
+  }
+</script>

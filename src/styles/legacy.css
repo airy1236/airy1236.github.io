@@ -657,7 +657,42 @@
       border: 1px solid var(--line);
       border-radius: 14px;
       padding: .3em .8em;
-      transform: rotate(6deg)
+      transform: rotate(6deg);
+      /* it is a button now: keep the bubble look, allow the click */
+      appearance: none;
+      margin: 0;
+      line-height: 1.35;
+      cursor: pointer;
+      pointer-events: auto;
+      transition: transform .16s ease, border-color .16s, color .16s
+    }
+
+    .r-chibi .say:hover {
+      border-color: var(--coral);
+      color: var(--coral-2)
+    }
+
+    .r-chibi .say:focus-visible {
+      outline: 2px solid var(--coral);
+      outline-offset: 3px
+    }
+
+    .r-chibi .say:active {
+      transform: rotate(6deg) scale(.95)
+    }
+
+    .r-chibi .say.is-playing {
+      animation: ciallo-pop .5s ease
+    }
+
+    @keyframes ciallo-pop {
+      0% { transform: rotate(6deg) scale(1) }
+      35% { transform: rotate(1deg) scale(1.09) }
+      100% { transform: rotate(6deg) scale(1) }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .r-chibi .say.is-playing { animation: none }
     }
 
     /* ---------- 论文（Essays） ---------- */

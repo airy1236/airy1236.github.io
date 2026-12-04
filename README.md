@@ -258,7 +258,8 @@ Non-page output: `/rss.xml` (English articles), `/sitemap-index.xml`, `/search-i
 ### 5.2 Profile `/profile/`
 
 A short introduction on the reader skeleton, without tags or comments. The left column keeps the NO./category card and
-an optional table of contents; the footer only has `Back`. The chibi and its speech bubble live here too.
+an optional table of contents; the footer only has `Back`. The chibi and its speech bubble live here too — the bubble
+reads `Ciallo～(∠・ω< )⌒★` and clicking it plays `/assets/audio/Ciallo.mp3` (the same bubble sits on every article).
 
 ### 5.3 Lists `/articles/` `/papers/`
 
@@ -683,6 +684,7 @@ You can also copy [templates/post/](templates/post/) into `src/content/posts/<sl
 | Gallery | `public/assets/gallery/*.webp` | g2 / g4 / g6 / g8 / g10, each with a jpg fallback |
 | Background and character art | `public/assets/background.png`, `Tomotake Yoshino.png` (plus `.webp`) | served through `<picture>` |
 | Media | `public/assets/media/` | sample audio, video and poster |
+| Greeting sound | `public/assets/audio/Ciallo.mp3` | played when the chibi's speech bubble is clicked |
 | 3D | `public/assets/model/` | glb, obj + mtl, stl, ply |
 | Shaders | `public/assets/shaders/` | plain `.vert` / `.frag` text |
 | Attachments | `public/assets/files/` | PDFs and other downloads |
