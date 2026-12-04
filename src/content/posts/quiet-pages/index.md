@@ -42,7 +42,7 @@ The whole page below is an argument for a small palette. Notice how much of the 
 /assets/gallery/g4.webp | A corridor seen through a doorway
 /assets/gallery/g6.webp | Evening light across a tatami floor
 ```
-
+       
 
 $$
 \begin{aligned}
@@ -74,3 +74,9 @@ When a page feels noisy, the fix is rarely to remove a colour. It is usually to 
 Before adding a component, ask what it would take away. A card takes away the silence between two paragraphs. A badge takes away the confidence of plain text. A modal takes away the page the reader was already reading.
 
 Keep the things that help someone find their place again. Drop the things that only prove the designer was here. Quiet is not the absence of design; it is design that has learned when to stop.
+
+
+
+
+
+![Test test](./soyo.png)
