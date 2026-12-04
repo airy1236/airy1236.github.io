@@ -19,7 +19,7 @@ These pages were written with cold hands, which is another way of saying they we
 A few things stayed: a list of books read in the dark, a diagram of a room I have never lived in, and one sentence I still cannot explain. The notebook keeps them without asking why.
 
 When spring arrives I will read this again and decide which of them were real.
-
+ 
 
 
 
