@@ -38,7 +38,7 @@ The whole page below is an argument for a small palette. Notice how much of the 
 | Motion | 180ms | 600ms with bounce |
 
 ```gallery cols=3
-/assets/gallery/g2.webp | A warm room with a low table and soft light
+./soyo.png | Test
 /assets/gallery/g4.webp | A corridor seen through a doorway
 /assets/gallery/g6.webp | Evening light across a tatami floor
 ```
