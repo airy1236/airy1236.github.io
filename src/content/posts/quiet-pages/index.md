@@ -28,7 +28,7 @@ The whole page below is an argument for a small palette. Notice how much of the 
   color: #4a342b;
   background: #fffdf8;
   border: 2px solid #d45c48;
-}
+} 
 ```
 
 | Decision | Quiet choice | Noisy choice |
