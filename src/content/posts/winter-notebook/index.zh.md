@@ -26,3 +26,41 @@ tags: [notebook, winter, notes]
 | --- | --- |
 | Cell | Cell |
 
+
+
+
+```c++
+#include <stdio.h>
+
+/* ---------- 内联汇编版本 ---------- */
+/* 计算 a + b，x86-64 System V ABI：参数在 edi, esi，返回值在 eax */
+static inline int add_inline(int a, int b) {
+    int result;
+
+    __asm__ volatile (
+        "movl %1, %0\n\t"   /* result = a */
+        "addl %2, %0"       /* result += b */
+        : "=r"(result)      /* 输出：result 放在通用寄存器 */
+        : "r"(a), "r"(b)    /* 输入：a、b 放在通用寄存器 */
+        : "cc"              /* 告诉编译器：会修改条件码寄存器 */
+    );
+
+    return result;
+}
+
+/* ---------- 声明外部汇编函数 ---------- */
+extern int add_asm(int a, int b);
+
+int main(void) {
+    int x = 10;
+    int y = 32;
+
+    int r1 = add_inline(x, y);
+    int r2 = add_asm(x, y);
+
+    printf("add_inline(%d, %d) = %d\n", x, y, r1);
+    printf("add_asm(%d, %d)    = %d\n", x, y, r2);
+
+    return 0;
+}
+```
