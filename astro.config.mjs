@@ -19,6 +19,76 @@ const CONTENT_MEDIA = [
   { source: 'src/content/papers', targets: ['papers', 'zh/papers'] }
 ];
 
+const ROOT = fileURLToPath(new URL('.', import.meta.url));
+const CONTENT_ROOT = path.join(ROOT, 'src', 'content');
+
+const MEDIA_MIME = {
+  webp: 'image/webp',
+  png: 'image/png',
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
+  gif: 'image/gif',
+  avif: 'image/avif',
+  svg: 'image/svg+xml',
+  ico: 'image/x-icon',
+  mp4: 'video/mp4',
+  m4v: 'video/mp4',
+  webm: 'video/webm',
+  mov: 'video/quicktime',
+  ogv: 'video/ogg',
+  mkv: 'video/x-matroska',
+  mp3: 'audio/mpeg',
+  wav: 'audio/wav',
+  ogg: 'audio/ogg',
+  oga: 'audio/ogg',
+  opus: 'audio/ogg',
+  m4a: 'audio/mp4',
+  aac: 'audio/aac',
+  flac: 'audio/flac',
+  pdf: 'application/pdf',
+  json: 'application/json',
+  txt: 'text/plain; charset=utf-8',
+  glb: 'model/gltf-binary',
+  gltf: 'model/gltf+json',
+  obj: 'text/plain; charset=utf-8',
+  mtl: 'text/plain; charset=utf-8',
+  dae: 'model/vnd.collada+xml',
+  '3mf': 'model/3mf',
+  hdr: 'image/vnd.radiance',
+  exr: 'image/x-exr',
+  ktx2: 'image/ktx2',
+  vert: 'x-shader/x-vertex',
+  frag: 'x-shader/x-fragment',
+  glsl: 'x-shader/x-glsl'
+};
+
+const mimeOf = (file) => MEDIA_MIME[path.extname(file).slice(1).toLowerCase()] || 'application/octet-stream';
+
+/**
+ * `astro dev` never runs the build hook, so serve entry media from src/content
+ * directly. Requests look exactly like the built site: /posts/<slug>/cover.webp.
+ */
+function contentMediaDev() {
+  return {
+    name: 'content-media-dev',
+    apply: 'serve',
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        if (!req.url) return next();
+        const pathname = decodeURIComponent(req.url.split('?')[0]);
+        const match = /^\/(?:zh\/)?(posts|papers)\/([^/]+)\/(.+)$/.exec(pathname);
+        if (!match) return next();
+        const file = path.resolve(CONTENT_ROOT, match[1], match[2], match[3]);
+        if (!file.startsWith(CONTENT_ROOT + path.sep)) return next();
+        if (!fs.existsSync(file) || !fs.statSync(file).isFile()) return next();
+        res.setHeader('content-type', mimeOf(file));
+        res.setHeader('cache-control', 'no-cache');
+        fs.createReadStream(file).pipe(res);
+      });
+    }
+  };
+}
+
 function contentMedia() {
   /** Collect every non-Markdown, non-hidden file below a directory. */
   const collect = (dir, prefix = '') => {
@@ -35,6 +105,9 @@ function contentMedia() {
   return {
     name: 'content-media',
     hooks: {
+      'astro:config:setup': ({ updateConfig }) => {
+        updateConfig({ vite: { plugins: [contentMediaDev()] } });
+      },
       'astro:build:done': ({ dir, logger }) => {
         const dist = fileURLToPath(dir);
         let copied = 0;
