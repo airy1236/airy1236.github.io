@@ -706,6 +706,8 @@ src/content/posts/winter-notebook/
 - At build time `contentMedia()` in `astro.config.mjs` copies every non-Markdown file of the entry
   folder (sub-folders included) to `dist/posts/<slug>/` and `dist/zh/posts/<slug>/`, so
   `/posts/<slug>/cover.webp` resolves on the published site as well.
+- `npm run dev` never runs that build hook, so the same integration also installs a Vite middleware
+  that streams those files straight from `src/content/…` — nothing 404s while writing.
 - Relative paths keep the same Markdown working in the local preview tool in `preview/`, with no
   rewriting to absolute URLs.
 

@@ -683,6 +683,7 @@ src/content/posts/winter-notebook/
 
 - 正文里用**相对路径**引用：`![](./cover.webp)`、`` ```video title="Clip"`` + `./motion.mp4`、`` ```model src=./cube.glb ``。
 - 构建时 `astro.config.mjs` 的 `contentMedia()` 会把条目文件夹里所有非 `.md` 文件（含子目录）复制到 `dist/posts/<slug>/` 与 `dist/zh/posts/<slug>/`，所以 `/posts/<slug>/cover.webp` 在线上同样可访问。
+- `npm run dev` 不会跑构建钩子，同一份配置会挂一个 Vite 中间件直接从 `src/content/...` 读取这些文件，因此开发时也不会 404。
 - 相对路径让同一份 Markdown 在本地预览工具（`preview/`）里也能直接显示，无需改写成绝对路径。
 
 ### 7.7 发布检查
